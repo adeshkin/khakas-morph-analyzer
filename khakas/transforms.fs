@@ -410,24 +410,28 @@ VOCABULARY fallout-untransformer ALSO fallout-untransformer DEFINITIONS
     ." HUGE fallout-pos " fallout-start s string-addr - . ."  s:" s TYPE ."  affix:" affix TYPE CR BYE
   THEN THEN ;
 
+: utf8-char-start?  ( addr -- f )
+  C@ $C0 AND $80 <> ;
+
 : untransform-get-fallout-coord  { D: s  D: affix -- 0 | fallout-start ofs-into-affix TRUE }
   s string-length { s-len }
   s string-end { s-end }
   affix string-length { affix-len }
+  s-len affix-len < IF FALSE EXIT THEN
+  s-end affix-len - { suffix-start }
 
-  \ if u >= affix.len and affix ~= /[гғ]V/, e.g. суу = су+ға
-  s-len affix-len >= IF
-    affix ~/ [гғ][V]/ IF
-      \ (end of form - affix.len (c|уу), 1cyr)
-      s-end affix-len -          cyr     TRUE   EXIT
-    THEN
+  \ A byte offset can split a character when the form includes a hyphen.
+  \ e.g. суу = су+ға
+  affix ~/ [гғ][V]/ IF
+    suffix-start utf8-char-start? IF suffix-start cyr TRUE ELSE FALSE THEN
+    EXIT
   THEN
 
   \ if u > affix.len
   s-len affix-len > IF
     affix ~/ [V]/ IF  \ e.g. суғ+ы > суу
-      \ (end of form - affix.len - 1 (c|уу), 2)
-      s-end affix-len - XCHAR-   2cyrs   TRUE   EXIT
+      suffix-start utf8-char-start? IF suffix-start XCHAR- 2cyrs TRUE ELSE FALSE THEN
+      EXIT
     THEN
 
     affix ~/ ң[ае]р/ IF  \ e.g. пас+са+ңар > пассар
@@ -437,8 +441,8 @@ VOCABULARY fallout-untransformer ALSO fallout-untransformer DEFINITIONS
       THEN DROP
     THEN
 
-    affix ~/ [C]/ IF  \ e.g. финн+нең > финнең
-      s-end  affix-len -                     ( ptr )
+    affix ~/ [C]/ suffix-start utf8-char-start? AND IF  \ e.g. финн+нең > финнең
+      suffix-start                          ( ptr )
       DUP affix-len affix STR= IF
         DUP XC@  >R XCHAR- DUP XC@ R> = IF  ( ptr' )
           ( ptr' )               cyr     TRUE   EXIT
@@ -781,7 +785,7 @@ VOCABULARY fallout-untransformer ALSO fallout-untransformer DEFINITIONS
       \\." vv-Imp.1.Incl? " s TYPE ." +" affix TYPE ." |" list .pairlist \.s
       s affix fallout-pos untransform-fallout2-vv-Imp.1.Incl
 
-      fallout-pos cyr+ TO fallout-pos
+      s string-addr fallout-pos + XCHAR+ s string-addr - TO fallout-pos
 
       \ II.1. императив 1 числа: В глаголе поглощение первой
       \ гласной аффикса императива предыдущей любой гласной

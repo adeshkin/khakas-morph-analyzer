@@ -104,6 +104,8 @@ T{ S" пас+ты+ңар" S" пастар" parse-test -> TRUE }T
 
 2VARIABLE timer  utime timer 2!
 REQUIRE khakas/gentest.fs
+T{ S" аал-кӱн" S" аал-кӱн" parse-test -> TRUE }T
+T{ S" аал-кӱн+нер+де" S" аал-кӱннерде" parse-test -> TRUE }T
 utime timer 2@ D- D. ." µs" CR
 \ .TIMES CR
 
