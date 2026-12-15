@@ -1,15 +1,18 @@
-REQUIRE khakas/phonetics.fs
+REQUIRE ./../cleave.fs
+REQUIRE ./phonetics.fs
 
-%001 CONSTANT dictflag-no-envoice
-%010 CONSTANT dictflag-poss
-%100 CONSTANT dictflag-rus
+%0001 CONSTANT dictflag-no-envoice
+%0010 CONSTANT dictflag-poss
+%0100 CONSTANT dictflag-rus
+%1000 CONSTANT dictflag-composite
 
 :noname  ( dictflags -- )
   ." <"
-  DUP dictflag-no-envoice AND IF ." +no-envoice" THEN
-  DUP dictflag-poss AND IF ." +poss" THEN
-  DUP dictflag-rus AND IF ." +rus" THEN
-  DROP ." >"
+  cleave[ dictflag-no-envoice AND IF ." +no-envoice" THEN
+       ][ dictflag-poss AND IF ." +poss" THEN
+       ][ dictflag-rus AND IF ." +rus" THEN
+       ][ dictflag-composite AND IF ." +composite" THEN ];  ( )
+  ." >"
   ; IS .dictflags
 
 : stem-postprocess-auto-no-envoice  { D: stem dict -- }
@@ -34,5 +37,8 @@ GET-CURRENT dictionary-wordlist SET-CURRENT
 
 : +unvoiced ( -- )
   dictflag-no-envoice dictionary-ptr @ dict-flags +! ;
+
+: +composite ( -- )
+  dictflag-composite dictionary-ptr @ dict-flags +! ;
 
 SET-CURRENT

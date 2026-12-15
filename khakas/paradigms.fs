@@ -3,469 +3,631 @@
 
 require khakas/flags.fs
 require khakas/constraints.fs
+require khakas/slotnames.fs
 
 CREATE slot-stack 32 CELLS ALLOT
 VARIABLE slot-stack-here  slot-stack slot-stack-here !
-: slot-add  LATESTXT slot-stack-here @ !  CELL slot-stack-here +!  0 slot-stack-here @ ! ;
+: slot-add  ( slot-position xt -- )
+  slot-stack-here @ !  ( slot-position )
+  CELL slot-stack-here +!
+  slot-stack-here @ slot-stack - CELL / <> ABORT" wrong slot order!"  ( )
+  0  slot-stack-here @ ! ;
 
-slot: <Distr>  \ 1
+<Distr> slot:  \ 1
   \ Навесим глобальные фильтры на 1-ю позицию с любым
   \ (в том числе нулевым!) аффиксом
-  filters( constraint-0
-           constraint-1
-           constraint-2
-           constraint-27
-           constraint-cluster-envoice
-           constraint-non-envoiceable-stem
-           constraint-non-envoiced-rus
-           constraint-(СА|ТІ)ңАр-fallout
-           constraint-[Гң]Г-fallout
-           constraint-V[кх]V-fallout
-           constraint-VГV-fallout
-           constraint-VVГV-fallout
-           constraint-VңV-fallout
-           constraint-CCC-fallout
-           constraint-broken-harmony )
-    1 slot-empty!
-    form" -nodistr "
+  right-context( constraint-(СА|ТЫ)ңАр-fallout
+                 constraint-VңV-fallout-right )
+    filters( constraint-0
+             constraint-1
+             constraint-2
+             constraint-27-stem
+             constraint-cluster-envoice
+             constraint-non-envoiceable-stem
+             constraint-non-envoiced-rus
+             constraint-V[кх]V-fallout
+             constraint-VVГV-fallout
+             constraint-VңV-fallout
+             constraint-CCC-fallout
+             constraint-broken-fb-harmony-allow
+             constraint-broken-fb-harmony-require
+             constraint-broken-vu-harmony
+             constraint-reduplication
+	     constraint-ayt
+             constraint-ist )
+      <this> slot-empty!
+      form" -nodistr "
 
-    1 slot-full!
-    form" Distr КлА"
-  filters-end
+      right-context( constraint-27 )
+        <this> slot-full!
+        form" Distr ГлА"
+        filters( constraint-DistrDial-short )
+          form" DistrDial лА"
+        filters-end
+        form" DistrDial лАGлА"
+      right-context-end
+    filters-end
+  right-context-end
   ; slot-add
 
-slot: <NF>  \ 2
-  2 slot-empty!
+<Voice> slot:  \ 2
+  <this> slot-empty!
+  form" -novoice "
+
+  <this> slot-full!
+  right-context( constraint-27 )
+    filters( constraint-Voice-VГV-fallout )
+      form" Pass (Ы)л"
+      form" Refl (Ы)н"
+      form" Rec (Ы)с"
+      form" Caus ТЫр"
+      filters( constraint-36 )
+        form" Caus т"
+      filters-end
+    filters-end
+  right-context-end
+  ; slot-add
+
+<NF,Dur1> slot:  \ 3
+  <this> slot-empty!
   form" -noconv1 "
 
-  filters( constraint-4 )
-    2 slot-full!
+  right-context( constraint-4 )
+    <this> slot-full!
 
     filters( constraint-4.1ₚ )
-      form" NF (І)п"
+      form" NF (Ы)п"
     filters-end
-    filters( constraint-4.1₀ )
-      form" NF₀ 0̸"
+    right-context( constraint-4.1₀-right )
+      filters( constraint-4.1₀ )
+        flag-with NF₀ form" NF ∅︀"
+      filters-end
+    right-context-end
+    right-context( constraint-11.1 constraint-10 )
+      form" Neg.NF Пин"
+    right-context-end
+  right-context-end
+  right-context( constraint-4sh constraint-10 )
+    <this> slot-full!
+    form" Neg.NFSh ПААн"
+  right-context-end
+
+  right-context( constraint-38-Dur1 )
+    <this> slot-full!
+    filters( constraint-7 )
+      right-context( constraint-8 )
+        right-context( constraint-8.1ᵢ )
+          flag-with Dur1@short  form" Dur1 и"
+        right-context-end
+        right-context( constraint-8.1ᵢᵣ )
+          flag-with Dur1@full   form" Dur1 ир"
+        right-context-end
+      right-context-end
+      right-context( constraint-8kyz )
+        form" Dur1Kyz Ат"
+        form" Dur1Kyz ААт"
+      right-context-end
+      right-context( constraint-8sag )
+        form" Dur1Sag ит"
+      right-context-end
     filters-end
-    form" NF.Neg Пин"
-  filters-end
+  right-context-end
+
   ; slot-add
 
-slot: <Ptcl1>  \ 3
-  3 slot-empty!
+<Ptcl1> slot:  \ 4
+  <this> slot-empty!
   form" -noptcl1 "
 
-  filters( constraint-5 )
-    3 slot-full!
-    form" Add ТАА"
-    form" Cont LА"
-    form" Ass₁ ОQ"
-  filters-end
+  right-context( constraint-27 )
+    filters( constraint-5 )
+      <this> slot-full!
+      flag-with Add   form" Add₁ ТАА"
+      flag-with Cont  form" Cont₁ LА"
+      form" Ass₁ ОК"
+    filters-end
+  right-context-end
   ; slot-add
 
-slot: <Perf/Prosp>  \ 4
-  4 slot-empty!
+<Perf> slot:  \ 5
+  <this> slot-empty!
   form" -noperf "
 
-  4 slot-full!
+  <this> slot-full!
 
-  filters( constraint-3 )
-    form" Perf (І)бІс"
-  filters-end
+  right-context( constraint-10 )
+    filters( constraint-3 )
+      form" Perf (Ы)бЫс"
+    filters-end
+  right-context-end
 
-  filters( constraint-6 )
-    form" Prosp.dial АQ"
+  filters( constraint-5.1 )
+    form" Perf1 Ыс"
   filters-end
   ; slot-add
 
-slot: <Dur>  \ 5
-  5 slot-empty!
+<Prosp> slot:  \ 6
+  <this> slot-empty!
+  form" -noprosp "
+
+  <this> slot-full!
+  right-context( constraint-6-right )
+    filters( constraint-6 constraint-VA>и-fallout )
+      form" ProspDial АК"
+    filters-end
+  right-context-end
+  ; slot-add
+
+<Dur> slot:  \ 7
+  <this> slot-empty!
   form" -nodur "
 
-  5 slot-full!
-  filters( constraint-7 constraint-8 )
-    filters( constraint-8.1ᵢ )
-      form" Dur1ᵢ и"
+  <this> slot-full!
+  right-context( constraint-27 constraint-38-Dur )
+    filters( constraint-26+paan )
+      form" Dur чАт"
+      filters( constraint-40 )
+        form" DurDial чат"
+      filters-end
     filters-end
-    filters( constraint-8.1ᵢᵣ )
-      form" Dur1ᵢᵣ ир"
-    filters-end
-  filters-end
-
-  filters( constraint-26₅ )
-    form" Dur чАт"
-  filters-end
+  right-context-end
   ; slot-add
 
-slot: <Neg/Iter>  \ 6
-  6 slot-empty!
-  form" -noneg/iter "
+<Neg/Gener> slot:  \ 8
+  <this> slot-empty!
+  form" -noneg/gener "
 
-  filters( constraint-11 )
-    6 slot-full!
+  right-context( constraint-11 )
+    <this> slot-full!
 
-    filters( constraint-11.1 )
+    right-context( constraint-10 constraint-27 )
       form" Neg ПА"
-    filters-end
+    right-context-end
+  right-context-end
 
-    filters( constraint-14 )
-      form" Iter АдІр"
+  right-context( constraint-14 )
+    filters( constraint-VA>и-fallout )
+      flag-with Gener@full     form" Gener АдЫр"
+      flag-with Gener@full     form" Gener ААдЫр"
+      right-context( constraint-14.1 )
+        flag-with Gener@short  form" Gener АдЫ"
+        flag-with Gener@short  form" Gener ААдЫ"
+      right-context-end
     filters-end
-
-    filters( constraint-26₆ )
-      form" Dur.Iter чАдІр"
-    filters-end
-  filters-end
+  right-context-end
   ; slot-add
 
-slot: <Tense/Mood/Conv2>  \ 7
-  7 slot-empty!
+<Tense/Mood/Conv> slot:  \ 9
+  <this> slot-empty!
   form" -notense "
 
-  7 slot-full!
+  <this> slot-full!
 
-  filters( constraint-26₇ )
+  filters( constraint-26+paan )
     form" Pres чА"
-  filters-end
 
-  flag-Neg7 flag-set
-    form" Neg.Fut ПАс"
-  flag-Neg7 flag-clear
-
-  flag-Past flag-set
-    filters( constraint-9.1 )
-      form" Past₁ ГА"
-    filter-else
-      form" Past₂ ГАн"
+    filters( constraint-40 )
+      form" PresDial ча"
     filters-end
-  flag-Past flag-clear
 
-  filters( constraint-10.1 )
-    filters( constraint-9.3 )
-      form" Futₐ А"
+    right-context( constraint-9.5 )
+      ( flag-with PresSh@short )  form" PresSh чар"
+    right-context-end
+    ( flag-with PresSh@full )     form" PresSh чары"
+  filters-end
+
+  filters( constraint-26 )
+    flag-with PresKyz@full     form" PresKyz тур"
+    right-context( constraint-9.4 )
+      flag-with PresKyz@short  form" PresKyz ту"
+    right-context-end
+
+    flag-with Pres1@full   form" Pres1 чАдЫр"
+    flag-with Pres1@short  form" Pres1 чАдЫ"
+
+    filters( constraint-40 )
+      flag-with Pres1Kac@full  form" Pres1Kac чадыр"
+      flag-with Pres1Kac@short   form" Pres1Kac чады"
     filters-end
-    form" Futₐᵣ Ар"
   filters-end
 
-  filters( constraint-9.2 )
-    form" Hab₁ ЧА"
-  filters-end
-  form" Hab₂ ЧАң"
+  flag participles  flag-set  \ причастные показатели
+    right-context( constraint-9.1 )
+      form" Past ГА"
+    right-context-else
+      form" Past ГАн"
+    right-context-end
 
-  filters( constraint-12 )
-    form" RPast ТІ"
-  filters-end
+    filters( constraint-VA>и-fallout )
+      right-context( constraint-9.3 )
+        flag-with Fut@short  form" Fut А"
+      right-context-end
+      flag-with Fut@full     form" Fut Ар"
+    filters-end
 
-  filters( constraint-10 )
-    form" Cunc ГАлАQ"
-  filters-end
+    flag Neg7|Foc  flag-set
+      flag-with Assum|Neg.Fut|Opt  form" Neg.Fut ПАс"
+    flag Neg7|Foc  flag-clear
 
-  filters( constraint-13 )
+    right-context( constraint-9.2 )
+      flag-with Hab@short  form" Hab ЧА"
+    right-context-end
+    flag-with Hab@full     form" Hab ЧАң"
+
+    flag-with Assum|Neg.Fut|Opt  form" Assum ГАдАГ"
+
+    form" Cunc ГАлАК"
+
+    form" Simul ААчЫК"
+
+    filters( constraint-26 )
+      form" PresPtDial чАн"
+    filters-end
+
+    flag-with Assum|Neg.Fut|Opt  form" Opt ГАй"
+  flag participles  flag-clear
+
+  right-context( constraint-12 )
+    form" RPast ТЫ"
+  right-context-end
+
+  right-context( constraint-13 )
     form" Cond СА"
-  filters-end
-  flag-Opt-or-Assum flag-set
-    form" Opt ГАй"
-    form" Assum ГАдАG"
-  flag-Opt-or-Assum flag-clear
+  right-context-end
 
-  filters( constraint-25 )
-    form" Lim ГАли"
+  right-context( constraint-25 )
+    flag converbs  flag-set \ деепричастия
+      form" Lim ГАли"
 
-    flag-Neg7 flag-set
-      flag-Conv2 flag-set
+      flag Neg7|Foc  flag-set
         form" Neg.Conv Пин"
         form" Neg.Conv.Abl ПинАң"
-      flag-Conv2 flag-clear
-    flag-Neg7 flag-clear
+      flag Neg7|Foc  flag-clear
 
-    flag-Conv2 flag-set
-      form" Convₚ (І)п"
-      form" Conv.pas.dial АбАс"
-      form" Conv.a А"
-    flag-Conv2 flag-clear
+      form" CvP (Ы)п"
+      filters( constraint-VA>и-fallout )
+        form" CvKac АбАс"
+        right-context( constraint-OK-fallout-<Tense/Mood/Conv> )
+          form" CvA А"
+        right-context-end
+      filters-end
+      filters( constraint-41 )
+        form" CvASag и"
+      filters-end
+    flag converbs flag-clear
+  right-context-end
 
-    filters( constraint-26₇ )
-      form" PresPt.dial чАн"
-    filters-end
-  filters-end
-  ; slot-add
-
-slot: <Indir>  \ 8
-  8 slot-empty!
-  form" -noindir "
-
-  filters( constraint-15 constraint-26₈ )
-    8 slot-full!
+  filters( constraint-26+paan )
     filters( constraint-voicedstem+Indir )
-      form" Indir тІр"
+      form" Indir тЫр"
     filter-else
-      form" Indir ТІр"
+      form" Indir ТЫр"
     filters-end
   filters-end
   ; slot-add
 
-slot: <Comit>  \ 9
-  9 slot-empty!
-  form" -nocomit "
-
-  9 slot-full!
-
-  form" Comit ЛІG"
-  ; slot-add
-
-slot: <Affirm>  \ 10
-  10 slot-empty!
-  form" -noaffirm "
-
-  10 slot-full!
-  form" Affirm ЧІQ"
-  ; slot-add
-
-slot: <Pl₁>  \ 11
-  11 slot-empty!
+<Pl₁> slot:  \ 10
+  <this> slot-empty!
   form" -nopl1 "
 
-  filters( constraint-16.1 )
-    11 slot-full!
+  right-context( constraint-16.1 constraint-16.5 constraint-16.7 constraint-16.8 constraint-27 )
+    <this> slot-full!
     form" Pl₁ ЛАр"
-  filters-end
+  right-context-end
   ; slot-add
 
-slot: <Poss₁>  \ 12
-  12 slot-empty!
+<Poss₁> slot:  \ 11
+  <this> slot-empty!
   form" -noposs1 "
 
-  filters( constraint-16.1 )
-    12 slot-full!
+  right-context( constraint-16.1 constraint-16.5 constraint-27 )
+    filters( constraint-16.7 )
+      <this> slot-full!
 
-    flag-Poss1.nonpl flag-set
-      form" 1pos.sg (І)м"
-      form" 2pos.sg (І)ң"
-      filters( constraint-OK-fallout₁₂ )
-        form" 3pos₁ (з)І"
-      filters-end
-    flag-Poss1.nonpl flag-clear
-    form" 1pos.pl (І)бІс"
-    form" 2pos.pl (І)ңАр"
-  filters-end
+      flag Poss1.nonpl  flag-set
+        form" 1pos.sg₁ (Ы)м"
+        form" 2pos.sg₁ (Ы)ң"
+        filters( constraint-OK-fallout-<Poss₁> )
+          right-context( constraint-37-right )
+            form" 3pos₁ (з)Ы"
+          right-context-end
+        filters-end
+      flag Poss1.nonpl  flag-clear
+      form" 1pos.pl₁ (Ы)бЫс"
+      form" 2pos.pl₁ (Ы)ңАр"
+    filters-end
+  right-context-end
   ; slot-add
 
-slot: <Case₁>  \ 13
-  13 slot-empty!
+<Case₁> slot:  \ 12
+  <this> slot-empty!
   form" -nocase1 "
 
-  filters( constraint-16.1 )
-    13 slot-full!
+  right-context( constraint-16.1 constraint-16.9 constraint-27 constraint-39 )
+    <this> slot-full!
 
-    form" Gen₁ НІң"
+    filters( constraint-16.5 )
+      right-context( constraint-16.7 )
+        filters( constraint-17-<Case₁> )
+          \ form" Gen₁ НЫң"
+          form" All₁ САр"
+        filter-else
+          \ form" Gen₁ нЫң"
+          form" All₁ (н)САр"
+        filters-end
+      right-context-end
 
-    filters( constraint-17₁₃ )
-      form" Loc ТА"
-    filter-else
-      form" Loc (н)ТА"
+      right-context( constraint-16.6 )
+        filters( constraint-17-<Case₁> )
+          form" Loc₁ ТА"
+        filter-else
+          form" Loc₁ (н)ТА"
+        filters-end
+      right-context-end
     filters-end
 
-    flag-All1 flag-set
-      filters( constraint-17₁₃ )
-        form" All САр"
-      filter-else
-        form" All (н)САр"
-      filters-end
-    flag-All1 flag-clear
+  right-context-end
+  ; slot-add
+
+<Transp> slot:  \ 13
+  <this> slot-empty!
+  form" -notransp "
+
+  <this> slot-full!
+
+  filters( constraint-16.2 )
+    <this> slot-full!
+    form" Attr КЫ"
+  filters-end
+
+  form" Comit ЛЫГ"
+
+  right-context( constraint-18-right )
+    filters( constraint-18 )
+      form" Adv Ли"
+    filters-end
+  right-context-end
+
+  filters( constraint-17-<Case₁> )
+    form" All₁.Attr Сархы"
+  filter-else
+    form" All₁.Attr (н)Сархы"
   filters-end
   ; slot-add
 
-slot: <Attr>  \ 14
-  14 slot-empty!
-  form" -noattr "
-
-  filters( constraint-16.2₁₄ )
-    14 slot-full!
-    form" Attr КІ"
-  filters-end
-  ; slot-add
-
-slot: <Pl₂>  \ 15
-  15 slot-empty!
+<Pl₂> slot:  \ 14
+  <this> slot-empty!
   form" -nopl2 "
 
   filters( constraint-16.3 constraint-16.4 )
-    15 slot-full!
-    form" Pl₂ ЛАр"
+    <this> slot-full!
+    form" Pl ЛАр"
   filters-end
   ; slot-add
 
-slot: <Poss₂>  \ 16
-  16 slot-empty!
+<Poss₂> slot:  \ 15
+  <this> slot-empty!
   form" -noposs2 "
 
-  filters( constraint-16.5₁₆ )
-    16 slot-full!
+  <this> slot-full!
 
-    flag-Poss2.nonpl flag-set
-      form" 1pos.sg (І)м"
-      form" 2pos.sg (І)ң"
-      filters( constraint-OK-fallout₁₆ )
-        form" 3pos (з)І"
-      filters-end
-      form" Gen.3pos Ни"
-      form" Gen.3pos.dial Ди"
-    flag-Poss2.nonpl flag-clear
-    form" 1pos.pl (І)бІс"
-    form" 2pos.pl (І)ңАр"
-  filters-end
+  flag Poss2.nonpl  flag-set
+    form" 1pos.sg (Ы)м"
+    form" 2pos.sg (Ы)ң"
+    filters( constraint-OK-fallout-<Poss₂> )
+      right-context( constraint-37-right )
+        form" 3pos (з)Ы"
+      right-context-end
+    filters-end
+    form" Gen.3pos Ни"
+    flag-with Gen.3pos  form" Gen.3posDial ди"
+  flag Poss2.nonpl  flag-clear
+  form" 1pos.pl (Ы)бЫс"
+  form" 2pos.pl (Ы)ңАр"
   ; slot-add
 
-slot: <Case₂>  \ 17
-  17 slot-empty!
+<Case₂> slot:  \ 16
+  <this> slot-empty!
   form" -nocase2 "
 
-  17 slot-full!
+  <this> slot-full!
 
-  filters( constraint-16.5₁₇ )
-    filters( constraint-29 )
-      form" Gen₂ НІң"
-      form" Gen.dial ДІң"
+  right-context( constraint-39 )
+    right-context( constraint-29 )
+      form" GenDial дЫң"
       form" Instr нАң"
-      form" Instr.dial ПАң"
-      form" Instr.dial мАң"
-      form" Instr.dial ПлАң"
-    filters-end
+      form" InstrDial мАң"
+      form" InstrDial мнАң"
+      form" InstrDial ПЫнАң"
+    right-context-end
 
-    filters( constraint-17₁₇ )
-      filters( constraint-OK-fallout₁₇ )
-        form" Dat ГА"
-      filters-end
-      filters( constraint-29 )
-        form" Acc НІ"
-        form" Acc.dial ДІ"
-      filters-end
+    filters( constraint-17-<Case₂> )
+      \ Simple declension
+      right-context( constraint-29 )
+        form" Gen НЫң"
+        filters( constraint-OK-fallout-<Case₂>-G )
+          form" Dat ГА"
+	  filters( constraint-42 )
+            form" Dat ка"
+	  filters-end
+        filters-end
+        form" Acc НЫ"
+        form" AccDial дЫ"
+        form" InstrDial ПАң"
+        form" InstrDial ПлАң"
+        filters( constraint-35 )
+          form" All САр"
+          right-context( constraint-OK-fallout-<Case₂> )
+            form" AllDial1 СА"
+            form" AllDial2 САрЫ"
+          right-context-end
+        filters-end
+        form" Prol ЧА"
+      right-context-end
       form" Loc ТА"
-      form" Abl₁ ДАң"
-      form" All САр"
-      form" All.dial САрІ"
-      form" All.dial СА"
-      form" Prol ЧА"
+      form" Abl ДАң"
+      form" AblDial нАң"
       form" Delib ДАңАр"
-      form" Comp ТАG"
+      right-context( constraint-OK-fallout-<Case₂> )
+        form" DelibDial ДАңАрЫ"
+      right-context-end
+      form" Comp ТАГ"
       filters( constraint-30 )
-        form" Abl₂ тІн"
+        form" AblArch тЫн"
       filters-end
     filter-else
-      filters( constraint-OK-fallout₁₇ )
-        form" Dat (н)А"
-      filters-end
-      filters( constraint-29 )
-        filters( constraint-V+Acc )
-          form" Acc₂ Н"
-        filter-else
-          form" Acc₁ НІ"
+      \ Possessive declension
+      right-context( constraint-29 )
+        form" Gen нЫң"
+        right-context( constraint-OK-fallout-<Case₂> )
+          form" Dat (н)А"
+	right-context-end
+        filters( constraint-OK-fallout-<Case₂>-G )
+          form" DatDial (н)ГА"
         filters-end
-      filters-end
+        filters( constraint-V+Acc )
+          form" Acc н"
+        filter-else
+          form" Acc нЫ"
+        filters-end
+        filters( constraint-37-late )
+          flag-with AccDial.pos  form" AccDial дЫ"
+        filters-end
+        form" InstrDial (н)мАң"
+        form" InstrDial (н)млАң"
+        form" InstrDial бАң"
+        filters( constraint-35 )
+          form" All (н)САр"
+          right-context( constraint-OK-fallout-<Case₂> )
+            form" AllDial1 (н)СА"
+            form" AllDial2 (н)САрЫ"
+	  right-context-end
+        filters-end
+        form" Prol (н)ЧА"
+      right-context-end
       form" Loc (н)ТА"
       form" Abl нАң"
-      form" All (н)САр"
-      form" Prol (н)ЧА"
       form" Delib нАңАр"
-      form" Comp (н)ТАG"
+      right-context( constraint-OK-fallout-<Case₂> )
+        form" DelibDial нАңАрЫ"
+      right-context-end
+      form" Comp (н)ТАГ"
+      right-context( constraint-33 )
+        form" Voc Ай"
+      right-context-end
     filters-end
-  filters-end
+  right-context-end
   ; slot-add
 
-slot: <Ptcl₂>  \ 18
-  18 slot-empty!
+<Ptcl₂> slot:  \ 17
+  <this> slot-empty!
   form" -noptcl2 "
 
-  18 slot-full!
+  <this> slot-full!
 
-  form" Ass₂ ОQ"
-
-  filters( constraint-18 )
-    form" Adv Ли"
-  filters-end
+  right-context( constraint-27 )
+    filters( constraint-34 )
+      form" Ass₂ ОК"
+      flag-with Cont  form" Cont₂ LА"
+      filters( constraint-34-Add )
+        flag-with Add   form" Add₂ ТАА"
+      filters-end
+      filters( constraint-32 )
+        form" Part ни"
+      filters-end
+    filters-end
+  right-context-end
   ; slot-add
 
-slot: <Person>  \ 19
-  19 slot-empty!
+<Vis> slot:  \ 18
+  <this> slot-empty!
+  form" -noaffirm "
+
+  <this> slot-full!
+  form" Vis ЧЫК"
+  ; slot-add
+
+<Person> slot:  \ 19
+  <this> slot-empty!
   form" -3prs.sg "
 
-  19 slot-full!
+  <this> slot-full!
 
   filters( constraint-20-full-person )
-    form" 1sg ПІн"
-    form" 1sg.dial СІм"
-    form" 2sg СІң"
+    form" 1sg ПЫн"
+    form" 1sgDial СЫм"
 
-    flag-1.pl flag-set
-      form" 1pl ПІс"
-      form" 1pl.dial СІПІс"
-    flag-1.pl flag-clear
+    flag-with 1.pl  form" 1plDial СЫбЫс"
+
+    form" 2plDial СЫңАр"
+  filters-end
+
+  filters( constraint-20-full-or-mix-person )
+    form" 2sg СЫң"
+    flag-with 1.pl  form" 1pl ПЫс"
     form" 2pl САр"
-    form" 2pl.dial СІңАр"
   filters-end
 
   filters( constraint-20-mix-person )
-    flag-1sg.br flag-set
-      form" 1sg.mix м"
-    flag-1sg.br flag-clear
-    form" 2sg.mix СІң"
-
-    flag-1.pl flag-set
-      form" 1pl.mix ПІс"
-    flag-1.pl flag-clear
-    form" 2pl.mix САр"
+    flag-with 1-2sg.br  form" 1sg.br (Ы)м"
   filters-end
 
   filters( constraint-20-short-person )
-    flag-Person.br flag-set
-      flag-1sg.br flag-set
-        form" 1sg.br м"
-      flag-1sg.br flag-clear
-      form" 2sg.br ң"
-      flag-1.pl flag-set
-        form" 1pl.br ПІс"
-      flag-1.pl flag-clear
-      form" 2pl.br (І)ңАр"
-    flag-Person.br flag-clear
+    flag-with 1-2sg.br  form" 1sg.br (Ы)м"
+    flag-with 1-2sg.br  form" 2sg.br ң"
+
+    flag-with 1.pl  form" 1pl ПЫс"
+    form" 2pl.br ңАр"
   filters-end
 
   filters( constraint-19 )
-    flag-Imp flag-set
+    flag Imp  flag-set
       form" Imp.1sg им"
-      form" Imp.1pl ибІс"
-      form" Imp.1.Incl Аң"
-      form" Imp.1pl.Incl АңАр"
-      form" Imp.1pl.Incl.dial АлАр"
-      form" Imp.2pl (І)ңАр"
-      form" Imp.3 СІн"
-    flag-Imp flag-clear
+      form" Imp.1pl ибЫс"
+      form" Imp.1plDial АлЫс"
+      form" Imp.1plDial ААлЫс"
+      flag Imp.Incl  flag-set
+        form" ImpIncl Аң"
+        form" ImpIncl (А)Аң"
+        form" ImpInclDial ААК"
+        form" ImpInclPl АңАр"
+        form" ImpInclPl (А)АңАр"
+        form" ImpInclPlDial ААлАр"
+      flag Imp.Incl  flag-clear
+      form" Imp.2sg ∅︀"
+      form" Imp.2pl (Ы)ңАр"
+      form" Imp.3 СЫн"
+    flag Imp  flag-clear
   filters-end
   ; slot-add
 
-slot: <PredPl>  \ 20
-  20 slot-empty!
+<PredPl> slot:  \ 20
+  <this> slot-empty!
   form" -nopredpl "
 
-  20 slot-full!
+  <this> slot-full!
   filters( constraint-21 )
     form" PredPl ЛАр"
   filters-end
   ; slot-add
 
-slot: <Ptcl₃>  \ 21
-  21 slot-empty!
+<Ptcl₃> slot:  \ 21
+  <this> slot-empty!
   form" -noptcl3 "
 
-  21 slot-full!
+  <this> slot-full!
 
-  form" Ass₃ ОQ"
+  flag-with Ass₃  form" Ass ОК"
+  filters( constraint-40 )
+    flag-with Ass₃  form" AssDial ох"
+  filters-end
 
   filters( constraint-23 )
-    form" Foc ТІр"
+    flag-with Neg7|Foc  form" Foc ТЫр"
   filters-end
 
   filters( constraint-22 )
-    form" Perm ТАQ"
+    form" Perm ТАК"
   filters-end
   ; slot-add
 

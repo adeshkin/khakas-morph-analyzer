@@ -9,10 +9,22 @@ from pathlib import Path
 DEFAULT_REPO = Path(__file__).resolve().parent
 
 FORTH = r"""
+warnings off
 s" ~+" fpath also-path
 s" khakas" fpath also-path
+: language-path s" khakas" ;
 require debugging.fs
 require parser.fs
+
+[defined] .dstack [if]
+  tries-region region-dispose
+  : print-slots { stack -- }
+    n-slots 1+ 1 do
+      [char] - emit i stack formstack-slot type
+    loop ;
+[else]
+  : print-slots cstr-get type ;
+[then]
 
 create input-line 256 allot
 create input-word 256 allot
@@ -24,9 +36,9 @@ create input-word 256 allot
   guessed-stem type 9 emit
   stem stem-p-o-s .p-o-s 9 emit
   entry dict-id @ 0 .r 9 emit
-  formname cstr-get type 9 emit
-  formform cstr-get type 9 emit
-  formflag cstr-get type 9 emit
+  formname print-slots 9 emit
+  formform print-slots 9 emit
+  formflag print-slots 9 emit
   entry dict-headnum @ 0 .r 9 emit
   entry dict-flags @ 0 .r 9 emit
   entry dict-stems @ .strlist 9 emit
@@ -63,8 +75,10 @@ def analyze_words(
     if not (repo / "khakas" / "dict.fs").is_file() or not (repo / "parser.fs").is_file():
         raise ValueError(f"По этому пути нет исходников анализатора: {repo}")
 
+    # Старый master использует системный Gforth и строковые буферы.
+    gforth = DEFAULT_REPO / "scripts/run_gforth.sh" if (repo / "dstack.fs").is_file() else "gforth"
     process = subprocess.run(
-        ["gforth", "-m22M", "-e", FORTH],
+        [gforth, "-m32M", "-e", FORTH],
         cwd=repo,
         input="\n".join(words) + "\n",
         capture_output=True,
@@ -78,6 +92,8 @@ def analyze_words(
     results = []
     analyses = None
     for line in process.stdout.removesuffix("\n").split("\n"):
+        if not results and analyses is None and line.startswith("parsing dictionary: "):
+            continue
         marker, separator, fields = line.partition("\t")
         if marker == "WORD" and analyses is None and separator:
             word = fields

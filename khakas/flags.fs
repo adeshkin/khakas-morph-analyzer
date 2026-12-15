@@ -1,71 +1,76 @@
-: flag  ( u "name" -- )
-  \ debug-mode? IF
-  \   CELL 4 = IF 2VALUE ELSE DROP VALUE THEN
-  \ ELSE
-    CELL 4 = IF 2CONSTANT ELSE D>S CONSTANT THEN
-  \ THEN
-  ; IMMEDIATE
-
-: flag-mask  ( u "name" -- )
-  \ debug-mode? IF
-  \   CELL 4 = IF 2VALUE ELSE DROP VALUE THEN
-  \ ELSE
-    CELL 4 = IF 2CONSTANT ELSE CONSTANT THEN
-  \ THEN
-  ; IMMEDIATE
-
 \ flags in different slots must be distinct!
-%000000000000000000000000000000000000000001. flag flag-Abl₂
-%000000000000000000000000000000000000000010. flag flag-All1
-%000000000000000000000000000000000000000100. flag flag-Ass₁
-%000000000000000000000000000000000000001000. flag flag-Ass₂
-%000000000000000000000000000000000000010000. flag flag-Ass₃
-%000000000000000000000000000000000000100000. flag flag-Cond
-%000000000000000000000000000000000001000000. flag flag-Convₚ
-%000000000000000000000000000000000010000000. flag flag-Conv2
-%000000000000000000000000000000000100000000. flag flag-Cunc
-%000000000000000000000000000000001000000000. flag flag-Dur
-%000000000000000000000000000000010000000000. flag flag-Dur1ᵢ
-%000000000000000000000000000000100000000000. flag flag-Dur1ᵢᵣ
-%000000000000000000000000000001000000000000. flag flag-Dur.Iter
-%000000000000000000000000000010000000000000. flag flag-Futₐ
-%000000000000000000000000000100000000000000. flag flag-Futₐᵣ
-%000000000000000000000000001000000000000000. flag flag-Gen₁
-%000000000000000000000000010000000000000000. flag flag-Gen.3pos
-%000000000000000000000000100000000000000000. flag flag-Hab₁
-%000000000000000000000001000000000000000000. flag flag-Hab₂
-%000000000000000000000010000000000000000000. flag flag-Imp
-%000000000000000000000100000000000000000000. flag flag-Imp.3
-%000000000000000000001000000000000000000000. flag flag-Iter
-%000000000000000000010000000000000000000000. flag flag-Neg
-%000000000000000000100000000000000000000000. flag flag-Neg7
-%000000000000000001000000000000000000000000. flag flag-Neg.Fut
-%000000000000000010000000000000000000000000. flag flag-NF₀
-%000000000000000100000000000000000000000000. flag flag-NF.Neg
-%000000000000001000000000000000000000000000. flag flag-Opt-or-Assum
-%000000000000010000000000000000000000000000. flag flag-Past
-%000000000000100000000000000000000000000000. flag flag-Perf
-%000000000001000000000000000000000000000000. flag flag-Person.br
-%000000000010000000000000000000000000000000. flag flag-Poss1.nonpl
-%000000000100000000000000000000000000000000. flag flag-Poss2.nonpl
-%000000001000000000000000000000000000000000. flag flag-Pres
-%000000010000000000000000000000000000000000. flag flag-PresPt.dial
-%000000100000000000000000000000000000000000. flag flag-Prosp
-%000001000000000000000000000000000000000000. flag flag-RPast
-%000010000000000000000000000000000000000000. flag flag-1sg.br
-%000100000000000000000000000000000000000000. flag flag-1.pl
-%001000000000000000000000000000000000000000. flag flag-2pl.br
-%010000000000000000000000000000000000000000. flag flag-2pos.pl
-%100000000000000000000000000000000000000000. flag flag-3pos₁
+flagenum:
+  flag: AblArch
+  flag: AccDial.pos
+  flag: Add
+  flag: Adv
+  flag: All₁
+  flag: All₁.Attr
+  flag: Ass₁
+  flag: Ass₂
+  flag: Ass₃
+  flag: Assum|Neg.Fut|Opt
+  flag: Comit
+  flag: Comp
+  flag: Cond
+  flag: Cont
+  flag: CvA
+  flag: CvKac
+  flag: CvP
+  flag: Cunc
+  flag: Dur
+  flag: Dur1Kyz
+  flag: Dur1@full
+  flag: Dur1@short
+  flag: Foc
+  flag: Fut@full
+  flag: Fut@short
+  flag: Gen.3pos
+  flag: Gener@full
+  flag: Gener@short
+  flag: Hab@full
+  flag: Hab@short
+  flag: Imp
+  flag: Imp.3
+  flag: Imp.Incl
+  flag: Indir
+  flag: Loc
+  flag: Loc₁
+  flag: Neg
+  flag: Neg7|Foc
+  flag: NF
+  flag: NF₀
+  flag: Neg.NF
+  flag: Neg.NFSh
+  flag: Past
+  flag: Perf
+  flag: Perf1
+  flag: Poss1.nonpl
+  flag: Poss2.nonpl
+  flag: Pres
+  flag: PresDial
+  flag: PresKyz@full
+  flag: PresKyz@short
+  flag: PresSh
+  flag: Pres1@full
+  flag: Pres1@short
+  flag: Pres1Kac@full
+  flag: Pres1Kac@short
+  flag: PresPtDial
+  flag: ProspDial
+  flag: RPast
+  flag: 1-2sg.br
+  flag: 1.pl
+  flag: 2pl.br
+  flag: 2pos.pl
+  flag: converbs
+  flag: participles
 
-flag-Dur flag-Pres flag-OR flag-PresPt.dial flag-OR   flag-mask flag-Dur-or-Pres-or-PresPt
-flag-Hab₁ flag-Hab₂ flag-OR                           flag-mask flag-Hab
-flag-RPast flag-Cond flag-OR                          flag-mask flag-RPast-or-Cond
-flag-RPast-or-Cond flag-Pres flag-OR flag-Conv2 flag-OR    flag-mask flag-RPast-or-Cond-or-Pres-or-Conv2
-flag-Past flag-Hab flag-OR                            flag-mask flag-Past-or-Hab
-flag-Iter flag-Dur.Iter flag-OR
-flag-Opt-or-Assum flag-OR flag-Cunc flag-OR
-flag-Dur1ᵢᵣ flag-OR flag-Hab₂ flag-OR
-flag-Futₐᵣ flag-OR flag-Neg.Fut flag-OR              flag-mask flag-Iter-or-Opt-or-Assum-or-Cunc-or-Neg.Fut-or-Dur1ᵢᵣ-or-Hab₂-or-Futₐᵣ
-flag-Pres flag-Dur1ᵢ flag-OR flag-Past flag-OR
-flag-Hab₁ flag-OR flag-Futₐ flag-OR                flag-mask flag-Pres-or-Dur1ᵢ-or-Past-or-Hab₁-or-Futₐ
+  Dur1@full Dur1@short          flag/OR  flag-mask: Dur1
+  Fut@full Fut@short            flag/OR  flag-mask: Fut
+  Hab@full Hab@short            flag/OR  flag-mask: Hab
+  Gener@full Gener@short        flag/OR  flag-mask: Gener
+  PresKyz@full PresKyz@short    flag/OR  flag-mask: PresKyz
+  Pres1@full Pres1@short        flag/OR  flag-mask: Pres1
+  Pres1Kac@full Pres1Kac@short  flag/OR  flag-mask: Pres1Kac
+flagenum;

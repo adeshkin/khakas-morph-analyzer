@@ -1,7 +1,8 @@
-language: generic
-sudo: true
+dist: jammy
+language: python
+python: "3.10"
 before_script:
-  - sudo apt-get install gforth || true
-  # - git clone https://git.savannah.gnu.org/git/gforth.git
-  # - (cd gforth && ./install-deps.sh && ./autogen.sh && ./configure --enable-lib && make && sudo make install)
-script: gforth -m22M khakas/test.fs
+  - bash scripts/setup_gforth.sh
+script:
+  - scripts/run_gforth.sh -m32M -e 'warnings off' khakas/test.fs
+  - python3 -m unittest -v test_morph_analyzer

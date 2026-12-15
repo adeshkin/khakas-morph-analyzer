@@ -77,10 +77,8 @@ populate-vowels
           [CHAR] V OF  vowels-str vowels-str-len startclass  vowels-str vowels-str-len + 1+ 0 endclass  rest 1 /STRING TO rest  state-0 TO state  ENDOF
           [CHAR] ] OF  rest endclass  state-0 TO state  ENDOF
 [ [ELSE] ]
-          [CHAR] C OF  consonants sound-each SWAP >R
-                         ]]L OF TRUE ENDOF [[    R> sound-next     ENDOF
-          [CHAR] V OF  vowels sound-each SWAP >R
-                         ]]L OF TRUE ENDOF [[    R> sound-next     ENDOF
+          [CHAR] C OF  consonant sound-each ]]L OF TRUE ENDOF [[    sound-next     ENDOF
+          [CHAR] V OF  vowel sound-each ]]L OF TRUE ENDOF [[    sound-next     ENDOF
           [CHAR] ] OF  ]] FALSE SWAP ENDCASE [[  state-0 TO state  ENDOF
           ( xc )       ]]L OF TRUE ENDOF [[                        xc
 [ [THEN] ]

@@ -1,18 +1,27 @@
 REQUIRE lists.fs
 REQUIRE p-o-s.fs
 REQUIRE strings.fs
+REQUIRE trie.fs
+REQUIRE util.fs
 
-32 CELLS  CONSTANT max-headword
-32 CELLS  CONSTANT max-semgloss
+: language-require  ( "name" -- )
+  language-path PAD SWAP MOVE
+  language-path NIP PAD +  ( ptr )
+  [CHAR] / OVER C! 1+  ( ptr' )
+  BL PARSE  ROT  2DUP + >R  SWAP MOVE  PAD R> PAD - REQUIRED ;
+
+64 CHARS  CONSTANT max-headword
+128 CHARS CONSTANT max-semgloss
+VARIABLE dict-reduplication
 
 STRUCT
-  CELL%      FIELD dict-id
-  CELL%      FIELD dict-p-o-s
-  CELL% 32 * FIELD dict-headword
-  CELL%      FIELD dict-headnum
-  CELL% 32 * FIELD dict-semgloss
-  CELL%      FIELD dict-stems        \ pointer to strlist%
-  CELL%      FIELD dict-flags
+  CELL%                FIELD dict-id
+  CELL%                FIELD dict-p-o-s
+  CELL%                FIELD dict-headnum
+  CELL%                FIELD dict-stems        \ pointer to strlist%
+  CELL%                FIELD dict-flags
+  CHAR% max-headword * FIELD dict-headword
+  CHAR% max-semgloss * FIELD dict-semgloss
 END-STRUCT dict%
 
 DEFER .dictflags  ( dictflags -- )
@@ -39,16 +48,15 @@ END-STRUCT stem%
 : stem-p-o-s ( stem -- p-o-s )
   stem-dict @  dict-p-o-s  @ ;
 
-TABLE CONSTANT stem-table
 TABLE CONSTANT fuzzy-stem-table
 VARIABLE dictionary-ptr
+
+trie-new CONSTANT stem-trie
 
 : stem-find-in-table  ( key len table -- stem|0 )
   SEARCH-WORDLIST IF EXECUTE ELSE 0 THEN ;
 : fuzzy-stem-find  ( key len -- stem|0 )
   fuzzy-stem-table stem-find-in-table ;
-: stem-find  ( key len -- stem|0 )
-  stem-table stem-find-in-table ;
 
 : find-headwords  { D: s -- dicts|0 }
   0 >R                                              ( R: dicts )
@@ -77,16 +85,17 @@ VARIABLE dictionary-ptr
     THEN
   REPEAT DROP R> ;
 
-: stem-table-add-key  { D: key dict table -- }
-  key table stem-find-in-table ?DUP-IF     ( stem )
-    dict SWAP stem-get-for-dict DROP            ( )
+REQUIRE sounds.fs
+
+: stem-trie-add-key  { D: key dict trie -- }
+  key trie trie-find ?DUP-IF        ( stem )
+    dict SWAP stem-get-for-dict DROP     ( )
   ELSE
-    \ ." add key " 2DUP TYPE cr
-    GET-CURRENT table SET-CURRENT      ( wordlist )
-    key NEXTNAME
-    dict stem-create-for-dict CONSTANT
-    SET-CURRENT                                 ( )
-  THEN ;
+    \ \." add key " key TYPE cr
+    dict stem-create-for-dict      ( stem' )
+    key trie trie-put-with-orthographic-variants  ( )
+  THEN
+  ;
 
 : (dict-check-headword)  ( head len -- head len )
   DUP max-headword > IF TYPE ABORT"  headword too long" THEN ;
@@ -95,6 +104,7 @@ VARIABLE dictionary-ptr
   DUP max-semgloss > IF ( TYPE ABORT"  semgloss too long" ) DROP max-semgloss 1- THEN ;
 
 : dict-add  ( "word" id pos -- )
+  unused 1000000 <= if bl parse 2drop 2drop ." out of dictionary space" cr exit then
   \ Allocate article
   dict% %ALLOT { id pos dict }       ( "word" )
   pos  dict dict-p-o-s  !
@@ -105,14 +115,16 @@ VARIABLE dictionary-ptr
   0  dict dict-flags    !
 
   \ Add stem for search
-  dict dict-headword COUNT      ( head len )
-  pos pos-v <> IF 2DUP dict stem-table stem-table-add-key THEN
-  pos pos-n = IF str-trim-last-cyr str-trim-last-cyr THEN
-  dict fuzzy-stem-table stem-table-add-key ;
+  pos pos-v <> IF
+    dict dict-headword COUNT      ( head len )
+    dict stem-trie stem-trie-add-key
+  THEN ;
 
 TABLE CONSTANT dictionary-wordlist
 
-REQUIRE dictext.fs
+language-require dictext.fs
+
+utime 2CONSTANT dict-timer
 
 GET-CURRENT dictionary-wordlist SET-CURRENT
 
@@ -135,9 +147,9 @@ GET-CURRENT dictionary-wordlist SET-CURRENT
 : stem  ( "word" -- )
   BL PARSE dictionary-ptr @  { D: stem dict }
   dict dict-stems @  stem strlist-prepend  dict dict-stems !
-  stem dict stem-table stem-table-add-key
-  stem str-trim-last-cyr str-trim-last-cyr  dict  fuzzy-stem-table stem-table-add-key
-  stem dict stem-postprocess ;
+  stem dict stem-trie stem-trie-add-key
+  \ stem str-trim-last-cyr str-trim-last-cyr  dict  fuzzy-stem-table stem-table-add-key
+  ;
 
 : #  ( "number" -- )
   BL PARSE S>NUMBER? IF
@@ -149,8 +161,16 @@ GET-CURRENT dictionary-wordlist SET-CURRENT
 : semgloss"  ( "text" -- )
   [CHAR] " PARSE  (dict-check-semgloss)  dictionary-ptr @ dict-semgloss s-to-cs ;
 
-dictionary-wordlist >ORDER
-REQUIRE dict.fs
+ALSO dictionary-wordlist CONTEXT !
+language-require dict.fs
 PREVIOUS
 
 SET-CURRENT
+
+stem-trie trie-compact CONSTANT stem-compact-trie
+stem-trie trie-forget
+
+: stem-find  ( addr u -- stem )
+  stem-compact-trie compact-trie-find ;
+
+utime dict-timer D- ." parsing dictionary: " D. ." us." CR
