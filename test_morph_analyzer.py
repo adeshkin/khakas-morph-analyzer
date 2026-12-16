@@ -48,7 +48,8 @@ class MorphAnalyzerTests(unittest.TestCase):
         words = ["а", "аал-кӱн", "аал-кӱннерде", "айдарға", "гражданнар",
                  " Аал\t", "ҷ", "ӌ", "x" * 255, "х" * 126 + "-а"]
         # Original issue spellings, including ӊ, Latin i/k and Katanov's transcription.
-        words.extend(["салғабаӊ", "килдi", "абаазымынаӊ", "kылыс-пыла", "темненӧгібіскен",
+        words.extend(["салғабаӊ", "килдi", "абаазымынаӊ", "kылыс-пыла",
+                      "темнен-ӧг-ібіс-кен", "темненӧгібіскен",
                       "Чиңізіп", "Хазнағазына", "сӧӏӓп-кǟң-дӓк", "еттįркǟң", "а"])
         rows = analyze_words(words)
         self.assertEqual([r["word"] for r in rows], words)
@@ -120,6 +121,8 @@ ISSUE_READINGS = [
     (263, "алдында", "алын", "3pos Loc"),
     (263, "орды", "орын", "3pos"),
     (262, "тимненӧгібіскен", "тимненерге", "Ass₁ Perf Past"),
+    (262, "тимненіпӧгіскен", "тимненерге", "NF Ass₁ Perf1 Past"),
+    (262, "тоозыптаабыстылар", "тоозарға", "NF Add₁ Perf RPast PredPl"),
     (261, "мунзурухмынаң", "мунзурух", "InstrDial"),
     (261, "абаазымынаң", "абаа", "3pos InstrDial"),
     (260, "адыблаң", "ат", "3pos InstrDial"),
@@ -130,11 +133,36 @@ ISSUE_READINGS = [
     (260, "айбылаң", "ай", "InstrDial"),
     (259, "чоохтабохтур", "чоохтирға", "NF Ass₁ PresKyz"),
     (258, "сығалыстар", "сығарға", "Imp.1plDial PredPl"),
+    (257, "чеенох", "чирге", "Past AssDial"),
+    (257, "идергох", "идерге", "Fut Dat AssDial"),
+    (257, "энох", "эне", "AssDial"),
+    (249, "идібізіңер", "идерге", "Perf Imp.2pl"),
+    (248, "сығар", "сығарға", "Fut"),
+    (245, "чиңчеткенін", "чиңерге", "NF Dur Past 3pos Acc"),
+    (245, "чиңче", "чиңерге", "NF Pres"),
+    (245, "чиңіп", "чиңерге", "CvP"),
     (245, "чиңіс", "чиңерге", "Rec NF"),
     (245, "чиңізіп", "чиңерге", "Rec CvP"),
+    (245, "сыыс", "сыңарға", "Rec NF"),
+    (245, "сыын", "сыңарға", "Refl NF"),
+    (245, "тооп", "тоңарға", "CvP"),
+    (245, "тооза", "тооза", ""),
+    (245, "теен", "тирге", "Past"),
     (244, "кӱрдейісклеп", "кӱрдейерге", "Rec Distr CvP"),
     (199, "ізеең", "ізеңе", "2pos.sg"),
     (170, "арахпыс", "арах", "1pl"),
+    (170, "анӌадаң", "анӌа", "Abl"),
+    (170, "мынӌаға", "мынӌа", "Dat"),
+    (169, "полабас", "поларға", "CvKac"),
+    (165, "чададыр", "чадарға", "Gener"),
+    (165, "пайыда", "пайирға", "Caus CvA"),
+    (156, "хазнағазына", "хазнаға", "3pos Dat"),
+    (124, "айланып", "айланарға", "CvP"),
+    (124, "худаланчатчаң", "худалирға", "Refl NF Dur Hab"),
+    (93, "уразы", "ура", "3pos"),
+    (93, "аах-уухта", "аах-уух", "Loc"),
+    (61, "таамым", "таам", "1pos.sg"),
+    (61, "таамын", "таам", "3pos Acc"),
 ]
 
 
@@ -142,13 +170,14 @@ class IssueTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         words = [word for _, word, _, _ in ISSUE_READINGS]
-        words.extend(["мындалар", "тооза", "теен", "енох", "Енох"])
+        words.extend(["мындалар", "чеендӧк", "чеендох", "енох", "Енох"])
+        cls.analyses = {row["word"]: row["analyses"] for row in analyze_words(words)}
         cls.readings = {
-            row["word"]: {
+            word: {
                 (a["lemma"], " ".join(filter(None, a["tags"].split("-"))))
-                for a in row["analyses"]
+                for a in analyses
             }
-            for row in analyze_words(words)
+            for word, analyses in cls.analyses.items()
         }
 
     def test_170_predicate_plural(self):
@@ -160,6 +189,9 @@ class IssueTests(unittest.TestCase):
     def test_245_no_reciprocal(self):
         self.assertNotIn(("тоңарға", "Rec CvA"), self.readings["тооза"])
 
+    def test_245_noun(self):
+        self.assertIn(("чиңіс", ""), self.readings["чиңіс"])
+
     def test_245_no_reflexive(self):
         self.assertFalse(any(lemma == "теңерге" and tags.startswith("Refl ")
                              for lemma, tags in self.readings["теен"]))
@@ -169,6 +201,20 @@ class IssueTests(unittest.TestCase):
 
     def test_257_lowercase_e(self):
         self.assertNotIn(("эне", "AssDial"), self.readings["енох"])
+
+    def test_257_cases_before_particle(self):
+        for word, particle in [("чеендӧк", "Ass"), ("чеендох", "AssDial")]:
+            for case in ("AccDial", "Loc"):
+                with self.subTest(word=word, case=case):
+                    self.assertIn(("чирге", f"Past {case} {particle}"), self.readings[word])
+
+    def test_260_instrumental_homonyms(self):
+        for word, expected, gloss in [("адыблаң", "ат+ы+блаң", "имя"),
+                                      ("айбылаң", "ай+былаң", "месяц")]:
+            with self.subTest(word=word):
+                self.assertIn((expected, gloss), {
+                    (segmentation(a), a["gloss"]) for a in self.analyses[word]
+                })
 
 
 def issue_reading_test(word, lemma, tags):

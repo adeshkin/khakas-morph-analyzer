@@ -527,17 +527,31 @@ T{ S" мында+лар" S" мындалар" parse-test-found -> 1 }T
 T{ S" ізее+ң" S" ізеең" parse-test -> TRUE }T  \ #199
 T{ S" ізеңе" headword? S" ізее" parse-test -> FALSE }T
 T{ S" кӱрдей+іс+кле+п" S" кӱрдейісклеп" parse-test -> TRUE }T  \ #244
+T{ S" чиңіс" S" чиңіс" parse-test -> TRUE }T  \ #245
+T{ S" чиң+іс+∅︀" S" чиңіс" parse-test -> TRUE }T  \ #245
 T{ S" чиң+іс+іп" S" чиңізіп" parse-test -> TRUE }T  \ #245
+T{ S" сың+ын+∅︀" S" сыын" parse-test -> TRUE }T  \ #245
 T{ S" тоң+ыс+а" S" тооза" parse-test -> FALSE }T
 T{ S" тең+ін+∅︀" S" теен" parse-test -> FALSE }T
 T{ S" эне+ох" S" енох" parse-test -> FALSE }T  \ #257
+T{ S" эне+ох" S" Енох" parse-test -> FALSE }T  \ #257
 T{ S" эне+ох" S" энох" parse-test -> TRUE }T
 T{ S" сых+алыс+тар" S" сығалыстар" parse-test -> TRUE }T  \ #258
 T{ S" чоохта+п+ох+тур" S" чоохтабохтур" parse-test -> TRUE }T  \ #259
 T{ S" ат+ы+блаң" S" адыблаң" parse-test -> TRUE }T  \ #260
+T{ S" ипчі+зі+блең" S" ипчізіблең" parse-test -> TRUE }T  \ #260
+T{ S" мыны+бла" S" мыныбла" parse-test -> TRUE }T  \ #260
+T{ S" уйғу+бла" S" уйғубла" parse-test -> TRUE }T  \ #260
+T{ S" хылыс+пыла" S" хылыспыла" parse-test -> TRUE }T  \ #260
+T{ S" ай+былаң" S" айбылаң" parse-test -> TRUE }T  \ #260
+T{ S" мунзурух+мынаң" S" мунзурухмынаң" parse-test -> TRUE }T  \ #261
 T{ S" абаа+зы+мынаң" S" абаазымынаң" parse-test -> TRUE }T  \ #261
 T{ S" тимнен+ӧк+ібіс+кен" S" тимненӧгібіскен" parse-test -> TRUE }T  \ #262
 T{ S" пар+ох+ыбыс+хан" S" пароғыбысхан" parse-test -> FALSE }T
+T{ S" хард+ы" S" харды" parse-test -> TRUE }T  \ #263
+T{ S" килд+і" S" килді" parse-test -> TRUE }T  \ #263
+T{ S" алд+ы" S" алды" parse-test -> TRUE }T  \ #263
+T{ S" орд+ы" S" орды" parse-test -> TRUE }T  \ #263
 T{ S" алд+ы+нда" S" алдында" parse-test -> TRUE }T  \ #263
 T{ S" алын" headword? S" алд" parse-test -> FALSE }T
 T{ S" килін" headword? S" килд" parse-test -> FALSE }T
@@ -545,5 +559,6 @@ T{ S" харын" headword? S" хард" parse-test -> FALSE }T
 T{ S" орын" headword? S" орд" parse-test -> FALSE }T
 T{ S" орын" headword? S" ордым" parse-test -> FALSE }T
 T{ S" пар+а+ӌых" S" параӌых" parse-test -> TRUE }T  \ #264
+T{ S" пол+а+ӌых" S" полаӌых" parse-test -> TRUE }T  \ #264
 T{ S" сал+ға+ба+ң" S" салғабаң" parse-test -> TRUE }T  \ #265
 T{ S" сал+ға+ба" S" салғаба" parse-test -> FALSE }T
