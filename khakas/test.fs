@@ -126,6 +126,17 @@ FALSE VALUE expect-headword?
 
 ' test-error ERROR-XT !
 
+: valid-start?  ( byte -- flag )
+  n_tests 1+ TO n_tests  good-xchar-start? ;
+T{ $00 valid-start? -> TRUE }T
+T{ $7F valid-start? -> TRUE }T
+T{ S" р" DROP 1+ C@ valid-start? -> FALSE }T
+T{ $BF valid-start? -> FALSE }T
+T{ $C1 valid-start? -> FALSE }T
+T{ $C2 valid-start? -> TRUE }T
+T{ $F4 valid-start? -> TRUE }T
+T{ $F5 valid-start? -> FALSE }T
+
 : check-failures
   n_failures . ." / " n_tests . ." tests FAILED ( " n_failures 100 * n_tests / . ." % )" CR
   n_failures ABORT"  test failures found!" ;

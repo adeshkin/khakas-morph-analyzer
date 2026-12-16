@@ -142,20 +142,8 @@ DEFER yield-stem  ( addr u stem -- addr u )
   stem stem-dict @  paradigm-dict !
   stem stem-p-o-s paradigm-p-o-s !
   stem stem-dict @ dict-stems @  paradigm-stems !
-  stem stem-dict @ dict-flags @  paradigm-dict-flags !
-  \." " CR
-  indecl? IF
-    slot-all-empty? IF
-      stem yield-stem
-    ELSE
-      \." indeclinate stem but there are affixes: " stem .stem-single CR
-    THEN
-  ELSE
-    stem filters-check IF  ( addr u stem )
-      \\." yielding" CR
-      yield-stem  ( addr u )
-    ELSE DROP THEN  ( addr u )
-  THEN
+  stem stem-dict @ dict-flags @  stem stem-flags @ OR  paradigm-dict-flags !
+  stem filters-check IF yield-stem ELSE DROP THEN
   \stack-check
   ;
 

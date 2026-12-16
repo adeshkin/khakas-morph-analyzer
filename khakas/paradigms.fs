@@ -19,6 +19,7 @@ VARIABLE slot-stack-here  slot-stack slot-stack-here !
   right-context( constraint-(СА|ТЫ)ңАр-fallout
                  constraint-VңV-fallout-right )
     filters( constraint-0
+             constraint-stem-variant
              constraint-1
              constraint-2
              constraint-27-stem
@@ -35,17 +36,24 @@ VARIABLE slot-stack-here  slot-stack slot-stack-here !
              constraint-reduplication
 	     constraint-ayt
              constraint-ist )
-      <this> slot-empty!
-      form" -nodistr "
-
-      right-context( constraint-27 )
+      flag DistrAfterRec flag-is? IF
+        \ #244. Rec + Distr occupies the same two slots as Distr + Rec.
         <this> slot-full!
-        form" Distr ГлА"
-        filters( constraint-DistrDial-short )
-          form" DistrDial лА"
+        filters( constraint-Voice-VГV-fallout )
+          form" Rec (Ы)с"
         filters-end
-        form" DistrDial лАGлА"
-      right-context-end
+      ELSE
+        <this> slot-empty!
+        form" -nodistr "
+        right-context( constraint-27 )
+          <this> slot-full!
+          form" Distr ГлА"
+          filters( constraint-DistrDial-short )
+            form" DistrDial лА"
+          filters-end
+          form" DistrDial лАGлА"
+        right-context-end
+      THEN
     filters-end
   right-context-end
   ; slot-add
@@ -56,6 +64,7 @@ VARIABLE slot-stack-here  slot-stack slot-stack-here !
 
   <this> slot-full!
   right-context( constraint-27 )
+    flag-with DistrAfterRec form" Distr ГлА"
     filters( constraint-Voice-VГV-fallout )
       form" Pass (Ы)л"
       form" Refl (Ы)н"
@@ -125,6 +134,9 @@ VARIABLE slot-stack-here  slot-stack slot-stack-here !
       flag-with Add   form" Add₁ ТАА"
       flag-with Cont  form" Cont₁ LА"
       form" Ass₁ ОК"
+      filters( constraint-40 )
+        flag-with Ass₁ form" AssDial₁ ох"
+      filters-end
     filters-end
   right-context-end
   ; slot-add
@@ -438,7 +450,13 @@ VARIABLE slot-stack-here  slot-stack slot-stack-here !
       form" Instr нАң"
       form" InstrDial мАң"
       form" InstrDial мнАң"
+      form" InstrDial мЫнАң"
       form" InstrDial ПЫнАң"
+      \ #260. The same Shor variants follow both declensions.
+      form" InstrDial ПлАң"
+      form" InstrDial ПлА"
+      form" InstrDial ПЫлАң"
+      form" InstrDial ПЫлА"
     right-context-end
 
     filters( constraint-17-<Case₂> )
@@ -454,7 +472,6 @@ VARIABLE slot-stack-here  slot-stack slot-stack-here !
         form" Acc НЫ"
         form" AccDial дЫ"
         form" InstrDial ПАң"
-        form" InstrDial ПлАң"
         filters( constraint-35 )
           form" All САр"
           right-context( constraint-OK-fallout-<Case₂> )
@@ -494,7 +511,6 @@ VARIABLE slot-stack-here  slot-stack slot-stack-here !
           flag-with AccDial.pos  form" AccDial дЫ"
         filters-end
         form" InstrDial (н)мАң"
-        form" InstrDial (н)млАң"
         form" InstrDial бАң"
         filters( constraint-35 )
           form" All (н)САр"
@@ -524,6 +540,11 @@ VARIABLE slot-stack-here  slot-stack slot-stack-here !
   form" -noptcl2 "
 
   <this> slot-full!
+
+  \ #265. Short Past + question particle + short second person.
+  filters( constraint-Q )
+    form" Q бА"
+  filters-end
 
   right-context( constraint-27 )
     filters( constraint-34 )

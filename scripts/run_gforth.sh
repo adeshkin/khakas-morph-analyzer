@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+export LC_ALL=C.UTF-8
 runtime=$(cd "$(dirname "$0")/.." && pwd)/.gforth
 if [ -x "$runtime/gforth" ]; then
     export libccnameddir="$runtime/cache/"

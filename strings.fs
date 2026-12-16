@@ -15,7 +15,7 @@ CREATE utf8-size-table
 [THEN]
 
 : good-xchar-start?  ( c -- f )
-  ]] DUP $80 U> IF $C2 U>= THEN [[ ; IMMEDIATE
+  ]] DUP $80 U< SWAP $C2 $F5 WITHIN OR [[ ; IMMEDIATE
 
 [UNDEFINED] XC!+? [IF]
 -77 Constant UTF-8-err

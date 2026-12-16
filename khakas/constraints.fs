@@ -35,14 +35,26 @@ require khakas/slotnames.fs
   verb? &&
     paradigm-dict @ dict-headword COUNT t~/ чиңерге ;
 
-\ 0. Слова с пометой INVAR (не Nomen и не Verbum) никаких
-\ показателей не присоединяют! Слова с пометой Invar1
-\ присоединяют Ptcl3 ОК.
+\ 0. INVAR без аффиксов. Помета +pred разрешает личное окончание (#170).
+\ Слова с пометой Invar1 присоединяют Ptcl3 ОК.
 : constraint-0  ( -- f )
+  indecl? IF
+    slot-all-empty? ||
+    dictflag-pred dictflag-is? && slots[ 1 <Person> )-empty? && <Person> slot-full? EXIT
+  THEN
   invar1? NOT                                         ||
   slots[ 1 <Ptcl₃> )-empty?  flag Ass₃  flag-is? AND  ||
   slot-all-empty?
   ;
+
+\ #199, #263. Ограничения относятся только к вариантам основы.
+: constraint-stem-variant  ( -- f )
+  dictflag-before-c dictflag-is? IF first-affix first-sound consonant? EXIT THEN
+  dictflag-poss-stem dictflag-is? IF
+    formname form-first-full-slot ?DUP-0=-IF FALSE EXIT THEN
+    formname formstack-slot S" 3pos" STRING-PREFIX? EXIT
+  THEN
+  TRUE ;
 
 \ 1. Позиции с <Distr> до <Tense/Mood/Conv> могут заполняться
 \ только у слов с пометой Verbum.
@@ -57,6 +69,9 @@ require khakas/slotnames.fs
 \ <Tense/Mood>, заполненной одним из причастных показателей,
 \ если слово имеет помету Verbum;
 : constraint-2  ( -- f )
+  dictflag-no-pl dictflag-is? IF
+    formname form-first-full-slot DUP <Pl₁> <> SWAP <Pl₂> <> AND &&
+  THEN
   slots[ <Pl₁> <Case₂> ]-empty?
   || nomen?  slots[ 1 <Pl₁> )-empty? AND
   || flag participles  flag-is?  slots( <Tense/Mood/Conv> <Pl₁> )-empty?  AND
@@ -143,9 +158,14 @@ require khakas/slotnames.fs
 \ чАдЫ(р), PresPt чАн, PresSh чАр(Ы), Pres1Kac
 \ чады(р)): муханначадарзың ‘всё время мучаешься’.
 : constraint-5  ( -- f )
-  flags( NF NF₀ Neg.NF Neg.NFSh ) flag-is?
-  && flag Perf1  flag-is?
+  \ #262. Без NF сочетание Ass₁ + Perf разрешено только для помеченных основ.
+  flags( NF NF₀ Neg.NF Neg.NFSh ) flag-empty? IF
+    dictflag-ass-perf dictflag-is? && flag Ass₁ flag-is? && flag Perf flag-is? &&
+    slots[ 1 <Ptcl1> )-empty? && stem-last-sound consonant? EXIT
+  THEN
+  flag Perf1  flag-is?
      || flag Perf flag-is?  flag Add flag-is?  AND
+     || flag Ass₁ flag-is?  flag PresKyz flag-is? AND
      || <Dur> slot-full?
      || flags( Indir Pres PresDial PresSh Pres1
                      Pres1Kac PresPtDial ) flag-is?
@@ -222,6 +242,7 @@ require khakas/slotnames.fs
 \ перед всеми Person: пар-га-м 'я шел', тiк-ке-зер 'вы шили'.
 \ В остальных случаях принимается форма ГАн
 : constraint-9.1  ( -- f )
+  flag Q flag-is? ||
   slots( <Tense/Mood/Conv> <Person> )-empty? &&
   <Person> slot-full?
   ;
@@ -245,8 +266,9 @@ require khakas/slotnames.fs
 \ случаях фигурирует только форма Ар. В первом лице бывает также
 \ и форма Ар: пар-ар-бын ‘я пойду’, адир-быс ‘мы будем называть’.
 : constraint-9.3  ( -- f )
-  slots( <Tense/Mood/Conv> <Person> )-empty? &&
-  <Person>  slot-full?
+  \ #264. Short Fut also occurs immediately before Vis.
+  slots( <Tense/Mood/Conv> <Vis> )-empty? &&
+  slots[ <Vis> <Person> ]-full?
   ;
 
 \ 9.4 PresKyz ту(р) может принимать форму ту
@@ -474,6 +496,7 @@ require khakas/slotnames.fs
 
 : constraint-20-full-person  ( -- f )
   nomen?
+  || dictflag-pred dictflag-is?
   || verb?
      && flags( Comit Comp )  flag-is?
         || slots[ <Pl₁> <Case₂> ]-empty?
@@ -494,8 +517,14 @@ require khakas/slotnames.fs
              PresKyz
              Dur1@short Hab@short Fut ) flag-is?
   ;
+: constraint-Q  ( -- f )
+  flag Past flag-is? &&
+  slots( <Tense/Mood/Conv> <Ptcl₂> )-empty? &&
+  <Vis> slot-empty? && flag 2sg.br flag-is? ;
+
 : constraint-20-short-person  ( -- f )
   verb?  &&
+    flag Q flag-is? ||
     flags( Comit Comp )  flag-is? ||
     slots[ <Pl₁> <Case₂> ]-empty?  &&
       flags( RPast Cond ) flag-is? ;
@@ -521,7 +550,7 @@ require khakas/slotnames.fs
   || <Poss₂> slot-full?  slots( <Poss₂> <PredPl> )-empty?  AND
   || <Case₂> slot-full?  slots( <Case₂> <PredPl> )-empty?  AND
   || <Ptcl₂> slot-full?  slots( <Ptcl₂> <PredPl> )-empty?  AND
-  || flags( Dur1 Dur1Kyz 1.pl Imp.3 ) flag-is?
+  || flags( Dur1 Dur1Kyz 1.pl Imp.3 Imp.1plDial ) flag-is?
   || slots[ 1 <PredPl> )-empty?  nomen?  AND
   || flag Comit  flag-is?  slots( <Transp> <PredPl> )-empty?  AND
   ;
@@ -769,8 +798,7 @@ require khakas/slotnames.fs
   first-form-flag untransformed-fallout-VңV AND IF is-чиң? NOT ELSE TRUE THEN  \ #245
   ;
 : constraint-VңV-fallout-right  ( -- f )
-  \ флаг выпадения конечного ң находится в слоте справа
-  first-form-flag untransformed-fallout-VңV AND IF is-чиң? NOT ELSE TRUE THEN &&  \ #245
+  \ Stem-dependent checks run in constraint-VңV-fallout after dictionary lookup.
   <Poss₁> slot-empty?  <Poss₁> untransformed-fallout-VңV next-form-flag-is? NOT  OR  &&
   <Poss₂> slot-empty?  <Poss₂> untransformed-fallout-VңV next-form-flag-is? NOT  OR
   ;
@@ -835,6 +863,10 @@ require khakas/slotnames.fs
 \ С основами CVC стяжение обязательно: чуунарға ‘мыться’ < чуғ
 \ ‘мыть’. 
 : constraint-Voice-VГV-fallout  ( -- f )
+  \ #245. Перед залоговым аффиксом ң сохраняется, кроме сың (сыыс, сыын).
+  stem-last-sound [CHAR] ң =  guessed-stem S" сың" STR= NOT AND IF
+    first-form-flag untransformed-fallout-VңV AND NOT EXIT
+  THEN
   stem-last-sound gh-g-ng? NOT ||
   stem-polysyllabic? ||
   guessed-stem first-sound vowel?

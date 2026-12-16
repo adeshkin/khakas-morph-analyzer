@@ -65,6 +65,10 @@ flagenum:
   flag: 2pos.pl
   flag: converbs
   flag: participles
+  flag: DistrAfterRec
+  flag: Imp.1plDial
+  flag: Q
+  flag: 2sg.br
 
   Dur1@full Dur1@short          flag/OR  flag-mask: Dur1
   Fut@full Fut@short            flag/OR  flag-mask: Fut

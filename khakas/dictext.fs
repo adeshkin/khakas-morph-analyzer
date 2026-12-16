@@ -6,12 +6,21 @@ REQUIRE ./phonetics.fs
 %0100 CONSTANT dictflag-rus
 %1000 CONSTANT dictflag-composite
 
+%10000 CONSTANT dictflag-pred
+%100000 CONSTANT dictflag-no-pl
+%1000000 CONSTANT dictflag-poss-stem
+%10000000 CONSTANT dictflag-before-c
+%100000000 CONSTANT dictflag-ass-perf
+
 :noname  ( dictflags -- )
   ." <"
   cleave[ dictflag-no-envoice AND IF ." +no-envoice" THEN
        ][ dictflag-poss AND IF ." +poss" THEN
        ][ dictflag-rus AND IF ." +rus" THEN
-       ][ dictflag-composite AND IF ." +composite" THEN ];  ( )
+       ][ dictflag-composite AND IF ." +composite" THEN
+       ][ dictflag-pred AND IF ." +pred" THEN
+       ][ dictflag-ass-perf AND IF ." +ass-perf" THEN
+       ][ dictflag-no-pl AND IF ." +no-pl" THEN ];  ( )
   ." >"
   ; IS .dictflags
 
@@ -40,5 +49,11 @@ GET-CURRENT dictionary-wordlist SET-CURRENT
 
 : +composite ( -- )
   dictflag-composite dictionary-ptr @ dict-flags +! ;
+
+: +pred  dictflag-pred dictionary-ptr @ dict-flags +! ;
+: +no-pl  dictflag-no-pl dictionary-ptr @ dict-flags +! ;
+: +ass-perf  dictflag-ass-perf dictionary-ptr @ dict-flags +! ;
+: poss-stem  ( "word" -- )  dictflag-poss-stem add-stem ;
+: before-c  ( "word" -- )  dictflag-before-c add-stem ;
 
 SET-CURRENT

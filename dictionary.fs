@@ -37,6 +37,7 @@ DEFER .dictflags  ( dictflags -- )
 
 list%
   CELL%      FIELD stem-dict
+  CELL%      FIELD stem-flags       \ restrictions specific to this spelling
 END-STRUCT stem%
 
 : .stem-single ( stem -- )
@@ -72,6 +73,7 @@ trie-new CONSTANT stem-trie
 : stem-create-for-dict  ( dict -- stem )
   stem% %ALLOT >R      ( dict  R: stem )
   R@ stem-dict !             ( R: stem )
+  0 R@ stem-flags !
   0 R@ list-next !
   R> ;
 
@@ -87,13 +89,13 @@ trie-new CONSTANT stem-trie
 
 REQUIRE sounds.fs
 
-: stem-trie-add-key  { D: key dict trie -- }
+: stem-trie-add-key  { D: key dict trie -- stem }
   key trie trie-find ?DUP-IF        ( stem )
-    dict SWAP stem-get-for-dict DROP     ( )
+    dict SWAP stem-get-for-dict
   ELSE
     \ \." add key " key TYPE cr
-    dict stem-create-for-dict      ( stem' )
-    key trie trie-put-with-orthographic-variants  ( )
+    dict stem-create-for-dict DUP
+    key trie trie-put-with-orthographic-variants
   THEN
   ;
 
@@ -117,8 +119,13 @@ REQUIRE sounds.fs
   \ Add stem for search
   pos pos-v <> IF
     dict dict-headword COUNT      ( head len )
-    dict stem-trie stem-trie-add-key
+    dict stem-trie stem-trie-add-key DROP
   THEN ;
+
+: add-stem  ( flags "word" -- )
+  BL PARSE dictionary-ptr @  { flags D: spelling dict }
+  dict dict-stems @  spelling strlist-prepend  dict dict-stems !
+  flags spelling dict stem-trie stem-trie-add-key stem-flags ! ;
 
 TABLE CONSTANT dictionary-wordlist
 
@@ -144,12 +151,7 @@ GET-CURRENT dictionary-wordlist SET-CURRENT
   HERE dictionary-ptr !
   pos-v dict-add ;
 
-: stem  ( "word" -- )
-  BL PARSE dictionary-ptr @  { D: stem dict }
-  dict dict-stems @  stem strlist-prepend  dict dict-stems !
-  stem dict stem-trie stem-trie-add-key
-  \ stem str-trim-last-cyr str-trim-last-cyr  dict  fuzzy-stem-table stem-table-add-key
-  ;
+: stem  ( "word" -- )  0 add-stem ;
 
 : #  ( "number" -- )
   BL PARSE S>NUMBER? IF

@@ -119,7 +119,7 @@ sound-class o-yo
   sound о sound ӧ sound ё
 sound-class;
 
-orthographic-variants-initials е|э
+\ #257. Initial е and э distinguish dictionary entries.
 orthographic-variants я|йа
 orthographic-variants ю|йу
 

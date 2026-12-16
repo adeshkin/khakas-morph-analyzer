@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -22,8 +23,13 @@ require parser.fs
     n-slots 1+ 1 do
       [char] - emit i stack formstack-slot type
     loop ;
+  : print-features
+    formform-morphonemic print-slots 9 emit
+    .reduplication 9 emit
+    dict-reduplication @ if guessed-stem drop reduplication-len @ type then ;
 [else]
   : print-slots cstr-get type ;
+  : print-features 9 emit 9 emit ;
 [then]
 
 create input-line 256 allot
@@ -39,6 +45,7 @@ create input-word 256 allot
   formname print-slots 9 emit
   formform print-slots 9 emit
   formflag print-slots 9 emit
+  print-features 9 emit
   entry dict-headnum @ 0 .r 9 emit
   entry dict-flags @ 0 .r 9 emit
   entry dict-stems @ .strlist 9 emit
@@ -80,6 +87,7 @@ def analyze_words(
     process = subprocess.run(
         [gforth, "-m32M", "-e", FORTH],
         cwd=repo,
+        env={**os.environ, "LC_ALL": "C.UTF-8"},
         input="\n".join(words) + "\n",
         capture_output=True,
         encoding="utf-8",
@@ -116,8 +124,9 @@ def _parse_analysis(fields: str) -> dict:
         # Значение из словаря идёт последним и может содержать табуляцию.
         (
             lemma, stem, pos, entry_id, tags, affixes, form_flags,
+            morphonemes, reduplication, prefix,
             headword_number, dictionary_flags, dictionary_stems, gloss,
-        ) = fields.split("\t", 10)
+        ) = fields.split("\t", 13)
         return {
             "lemma": lemma,
             "stem": stem,
@@ -126,6 +135,8 @@ def _parse_analysis(fields: str) -> dict:
             "tags": tags,
             "affixes": affixes,
             "form_flags": form_flags,
+            "morphonemes": morphonemes or None,
+            "reduplication": {"tag": reduplication, "prefix": prefix} if reduplication else None,
             "headword_number": int(headword_number),
             "dictionary_flags": int(dictionary_flags),
             "dictionary_stems": dictionary_stems.split(),

@@ -1,7 +1,9 @@
 T{ S" 196-199"			S" 196-199"		parse-test -> FALSE }T  \ a freeze test
 T{ S" аал+да+хы+лар"		S" аалдағылар"		parse-test -> TRUE }T
+T{ S" аах-уух+та"		S" аах-уухта"		parse-test -> TRUE }T  \ #93
 T{ S" аар+лығ+ы"		S" аарлии"		parse-test -> TRUE }T
 T{ S" абылағ+ы"			S" абылаа"		parse-test -> TRUE }T
+T{ S" абаа+зы+мнаң"		S" абаазымнаң"		parse-test -> TRUE }T  \ #261
 T{ S" ағ+ы"			S" аа"			parse-test -> TRUE }T  \ #147
 T{ S" ағ+ы"			S" ағы"			parse-test -> TRUE }T
 T{ S" ат+ар"			S" адар"		parse-test -> TRUE }T  \ #223
@@ -9,13 +11,16 @@ T{ S" ада+а+быс"		S" адибыс"		parse-test -> TRUE }T
 T{ S" ада+ар+быс"		S" адирбыс"		parse-test -> TRUE }T
 T{ S" азах+ым+ай"		S" азаамай"		parse-test -> TRUE }T
 T{ S" азыра+ах+чат+ха+м"	S" азырихчатхам"	parse-test -> TRUE }T
+T{ S" ай+блаң"			S" айблаң"		parse-test -> TRUE }T  \ #260
 T{ S" айд+ар+ға"		S" айдарға"		parse-test -> TRUE }T  \ #223
+T{ S" айлан+ып"			S" айланып"		parse-test -> TRUE }T  \ #124
 T{ S" айна+зы+ох"		S" айназох"		parse-test -> TRUE }T  \ #243
 T{ S" айна+за+ох"		S" айназох"		parse-test -> FALSE }T  \ #243
 T{ S" акел+ер+ге"		S" акелерге"		parse-test -> TRUE }T
 T{ S" алкоголик+ке"		S" алкоголикке"		parse-test -> TRUE }T
 T{ S" ал+алыс"			S" алалыс"		parse-test -> TRUE }T
 T{ S" ал+∅︀+тыр+зың"		S" алтырзың"		parse-test -> TRUE }T  \ #235
+T{ S" алын+ы"			S" алны"		parse-test -> TRUE }T  \ #263
 T{ S" алын+ды"			S" алынды"		parse-test-found -> 2 }T  \ #221
 T{ S" ат+ым+а+ох"		S" адымох"		parse-test -> FALSE }T  \ #240
 T{ S" ат+ы+на+ох"		S" адынох"		parse-test -> FALSE }T  \ #240
@@ -23,6 +28,7 @@ T{ S" анда+ох"			S" андох"		parse-test -> TRUE }T
 T{ S" аңмар+ли"			S" аңмарли"		parse-test -> TRUE }T
 T{ S" аннаң+ох"			S" аннаңох"		parse-test -> TRUE }T
 T{ S" аннаңар+ох"		S" аннаңарох"		parse-test -> TRUE }T
+T{ S" анӌа+даң"			S" анӌадаң"		parse-test -> TRUE }T  \ #170
 T{ S" аң+ы"			S" аңы"			parse-test -> TRUE }T
 T{ S" аң+ы"			S" аа"			parse-test -> TRUE }T  \ #92
 T{ S" ат+ар"			S" атар"		parse-test -> TRUE }T
@@ -46,6 +52,8 @@ T{ S" ин+∅︀"			S" ин"			parse-test -> TRUE }T	\ #247
 T{ S" иней+лер+і+мең"		S" инейлерімең"		parse-test -> TRUE }T
 T{ S" ин+еліс"			S" инеліс"		parse-test -> TRUE }T
 T{ S" ин+∅︀+че"			S" инче"		parse-test -> TRUE }T	\ #247
+T{ S" ит+ібіс+іңер"		S" идібізіңер"		parse-test -> TRUE }T  \ #249
+T{ S" ит+ер+ге+ох"		S" идергох"		parse-test -> TRUE }T  \ #257
 T{ S" ит+і+бең"			S" идібең"		parse-test -> TRUE }T
 T{ S" ирке+м+ей"		S" иркемей"		parse-test -> TRUE }T
 T{ S" ирін+і"			S" ирні"		parse-test -> TRUE }T
@@ -60,6 +68,7 @@ T{ S" ис+тер+лер"		S" истерлер"		parse-test -> FALSE }T  \ #191
 T{ S" ист+кен"			S" исткен"		parse-test -> FALSE }T  \ #202
 T{ S" ит+ті+ни+м"		S" иттіним"		parse-test -> TRUE }T
 T{ S" іт+е+ӧк"			S" ідӧк"		parse-test -> FALSE }T  \ #210
+T{ S" ізеңе+ң"			S" ізеңең"		parse-test -> TRUE }T  \ #199
 T{ S" ізі+гелек"		S" ізеелек"		parse-test -> TRUE }T
 T{ S" ізік+ім"			S" ізиим"		parse-test -> TRUE }T
 T{ S" ізік+ім"			S" ізігім"		parse-test -> TRUE }T
@@ -110,6 +119,8 @@ T{ S" кӧр+іл+∅︀"			S" кӧріл"		parse-test-found -> 4 }T  \ #231 #23
 T{ S" кӧр+іс+кен"		S" кӧріскен"		parse-test -> TRUE }T  \ #231
 T{ S" курс+ы"			S" курзы"		parse-test -> TRUE }T
 T{ S" курс+ы"			S" курсы"		parse-test -> TRUE }T
+T{ S" кӱрдей+іс+∅︀"		S" кӱрдейіс"		parse-test -> TRUE }T  \ #244
+T{ S" кӱрдей+ле+п"		S" кӱрдейлеп"		parse-test -> TRUE }T  \ #244
 T{ S" кӱн+і+нге"		S" кӱнінге"		parse-test -> TRUE }T
 T{ S" кӱн+і+нке"		S" кӱнінке"		parse-test -> FALSE }T
 T{ S" магазин"			S" магазин"		parse-test -> TRUE }T  \ #225
@@ -124,8 +135,12 @@ T{ S" меню+ға"			S" менюға"		parse-test -> TRUE }T
 T{ S" меню+ге"			S" менюге"		parse-test -> FALSE }T
 T{ S" механик+і"		S" механигі"		parse-test -> TRUE }T  \ #225
 T{ S" механик+ы"		S" механиғы"		parse-test -> FALSE }T  \ #225
+T{ S" мині"			S" мині"		parse-test -> TRUE }T  \ #170
 T{ S" мойын+ы"			S" мойны"		parse-test -> TRUE }T
+T{ S" мунзурух+мнаң"		S" мунзурухмнаң"	parse-test -> TRUE }T  \ #261
+T{ S" мында"			S" мында"		parse-test -> TRUE }T  \ #170
 T{ S" мында+ох"			S" мындох"		parse-test-found -> 1 }T
+T{ S" мынӌа+ға"			S" мынӌаға"		parse-test -> TRUE }T  \ #170
 T{ S" нан+адыр+ым"		S" нанадырым"		parse-test -> TRUE }T  \ #207
 T{ S" ник+тер+ім+ді"		S" никтерімді"		parse-test -> TRUE }T
 T{ S" ниң+ӧк"			S" ниик"		parse-test -> FALSE }T
@@ -145,6 +160,7 @@ T{ S" ӧс+ӧк+іс"			S" ӧзӧгіс"		parse-test -> FALSE }T  \ #184
 T{ S" ӧң+і"			S" ӧӧ"			parse-test -> TRUE }T
 T{ S" паба+м+ни"		S" пабамни"		parse-test -> TRUE }T
 T{ S" пағ+ы"			S" паа"			parse-test -> TRUE }T
+T{ S" пайы+т+а"			S" пайыда"		parse-test -> TRUE }T  \ #165
 T{ S" пас+а+ох"			S" пазох"		parse-test -> FALSE }T  \ #210
 T{ S" пала+баң"			S" палабаң"		parse-test -> TRUE }T
 T{ S" пала+блаң"		S" палаблаң"		parse-test -> TRUE }T
@@ -165,6 +181,7 @@ T{ S" пар+а+м"			S" парам"		parse-test -> TRUE }T
 T{ S" пар+аң"			S" параң"		parse-test -> TRUE }T  \ #241
 T{ S" пар+аңар"			S" параңар"		parse-test -> TRUE }T  \ #241
 T{ S" пар+ар+бын"		S" парарбын"		parse-test -> TRUE }T
+T{ S" пар+ар+ӌых"		S" парарӌых"		parse-test -> TRUE }T  \ #264
 \ диал. T{ S" пар+а+ға"		S" параға"		parse-test -> TRUE }T
 T{ S" пар+ады+м"		S" парадым"		parse-test -> TRUE }T
 T{ S" пар+адыр+а"		S" парадыра"		parse-test -> TRUE }T
@@ -222,6 +239,7 @@ T{ S" пир+ӌең+ніг+бін"		S" пирӌеңнігбін"	parse-test -> T
 T{ S" пир+дек"			S" пирдек"		parse-test -> TRUE }T
 T{ S" поғ+ып"			S" пооп"		parse-test -> TRUE }T
 \ T{ S" пол+аачых+тан+ча+зар"     S" полаачыхтанчазар"	parse-test -> TRUE }T
+T{ S" пол+абас"			S" полабас"		parse-test -> TRUE }T  \ #169
 T{ S" пол+а+зың"		S" полазың"		parse-test -> TRUE }T
 T{ S" пол+ар+ӌығ"		S" поларӌығ"		parse-test -> FALSE }T
 T{ S" пол+ар+ӌых"		S" поларӌых"		parse-test -> TRUE }T
@@ -258,6 +276,7 @@ T{ S" сағыссырас+та+зар"	S" сағыссырастазар"	parse
 T{ S" сап+ыбыс"			S" саабыс"		parse-test -> TRUE }T
 T{ S" сап+ыбыс+хан"		S" саабысхан"		parse-test -> TRUE }T
 T{ S" сағ+ып"			S" саап"		parse-test -> TRUE }T
+T{ S" сал+ға+зың"		S" салғазың"		parse-test -> TRUE }T  \ #265
 T{ S" сал+ын+ған"		S" салынған"		parse-test -> TRUE }T  \ #231
 T{ S" салаа+ға"			S" салааға"		parse-test -> TRUE }T
 T{ S" самолёт+ы"		S" самолёды"		parse-test -> TRUE }T
@@ -308,11 +327,18 @@ T{ S" сустарға"	headword?	S" сусты"		parse-test -> TRUE }T  \ #246
 T{ S" сыда+ӌаң+ы"		S" сыдаӌаа"		parse-test -> TRUE }T
 T{ S" сын+маан+дыр"		S" сынмаандыр"		parse-test -> TRUE }T  \ #188
 T{ S" сын+ма+ған+дыр"		S" сынмаандыр"		parse-test -> FALSE }T  \ #188
+T{ S" сых+алыс"			S" сығалыс"		parse-test -> TRUE }T  \ #258
+T{ S" сых+ар"			S" сығар"		parse-test -> TRUE }T  \ #248
 T{ S" сых+ар+ға"	        S" сығарға"		parse-test -> TRUE }T
 T{ S" сых+ып+ох+ыс+чых"		S" сығыбоғысчых"	parse-test -> TRUE }T
 T{ S" сых+лағла+п"		S" сыхлағлап"		parse-test -> TRUE }T
 T{ S" сых+паан+чат+хан"		S" сыхпаанчатхан"	parse-test -> TRUE }T
 T{ S" сых+таа+лар"		S" сыхтаалар"		parse-test-found -> 0 }T  \ #197
+T{ S" сың+ыс+∅︀"		S" сыыс"		parse-test -> TRUE }T  \ #245
+T{ S" сыын+∅︀"			S" сыын"		parse-test -> TRUE }T  \ #245
+T{ S" таам"			S" таам"		parse-test -> TRUE }T  \ #61
+T{ S" таам+ым"			S" таамым"		parse-test -> TRUE }T  \ #61
+T{ S" таам+ы+н"			S" таамын"		parse-test -> TRUE }T  \ #61
 T{ S" тағ+ы"			S" таа"			parse-test -> TRUE }T
 T{ S" тайға+за"			S" тайғаза"		parse-test -> TRUE }T
 T{ S" тайға+зары"		S" тайғазары"		parse-test -> TRUE }T
@@ -335,12 +361,14 @@ T{ S" ті+ле"			S" тіле"		parse-test -> FALSE }T  \ #196
 T{ S" тіле+п+чат"		S" тілепчат"		parse-test -> FALSE }T  \ #234
 T{ S" тіле+п+чат+∅︀"		S" тілепчат"		parse-test -> TRUE }T  \ #234
 T{ S" ті+п+чен"			S" тіпчен"		parse-test -> TRUE }T
+T{ S" тимнен+іп+ӧк+іс+кен"	S" тимненіпӧгіскен"	parse-test -> TRUE }T  \ #262
 T{ S" тоғыс+ы+наңар"		S" тоғызынаңар"		parse-test -> TRUE }T
 T{ S" тӧзе+е"			S" тӧзи"		parse-test -> TRUE }T
 T{ S" тӧзе+едір"		S" тӧзидір"		parse-test -> TRUE }T
 T{ S" тоң+ар"			S" тоор"		parse-test -> TRUE }T
 T{ S" тоң+ған"			S" тоңан"		parse-test -> TRUE }T
 T{ S" тоң+ып"			S" тооп"		parse-test -> TRUE }T
+T{ S" тооза"			S" тооза"		parse-test -> TRUE }T  \ #245
 T{ S" тоос+ып+таа+быс+ты+лар"	S" тоозыптаабыстылар"	parse-test -> TRUE }T
 T{ S" тохта+ғла+п+ох+ыс+хан+нар" S" тохтағлабоғысханнар" parse-test -> TRUE }T
 T{ S" тох+ы+нға+быс"		S" тоғынғабыс"		parse-test -> FALSE }T
@@ -369,12 +397,14 @@ T{ S" узу+ғай"			S" узаай"		parse-test -> TRUE }T
 T{ S" уйғу+ға"			S" уйғаа"		parse-test -> TRUE }T
 T{ S" улуғ+ы"			S" улии"		parse-test -> TRUE }T
 T{ S" улуғла+аачых"		S" улуғлаачых"		parse-test -> TRUE }T
+T{ S" ура+зы"			S" уразы"		parse-test -> TRUE }T  \ #93
 T{ S" ӱс+і+ліг"			S" ӱзіліг"		parse-test -> TRUE }T  \ #178
 T{ S" ӱстӱ+нде+де"		S" ӱстӱндеде"		parse-test -> TRUE }T  \ #187
 T{ S" фамилия+зы"		S" фамилиязы"		parse-test -> TRUE }T
 T{ S" фамилия+ы"		S" фамилияы"		parse-test -> FALSE }T
 T{ S" финн+нең"			S" финнең"		parse-test -> TRUE }T
 T{ S" финн+нең"			S" финннең"		parse-test -> FALSE }T
+T{ S" хазнаға+зы+на"		S" хазнағазына"		parse-test -> TRUE }T  \ #156
 T{ S" хат+ым"			S" хадым"		parse-test-found -> 4 }T  \ #223
 T{ S" хамна"			S" хамна"		parse-test -> FALSE }T  \ #234
 T{ S" хамна+∅︀"			S" хамна"		parse-test -> TRUE }T  \ #234
@@ -395,6 +425,7 @@ T{ S" хат+ым"			S" хатым"		parse-test -> TRUE }T
 T{ S" хах+ы"			S" хағы"		parse-test -> TRUE }T
 T{ S" хол+да+хы+лар"		S" холдағылар"		parse-test -> TRUE }T
 T{ S" хол+ы+нда+хы+лар"		S" холындағылар"	parse-test -> TRUE }T
+T{ S" хомды+ға"			S" хомдаа"		parse-test -> TRUE }T  \ #156
 T{ S" хомай+зыбыс"		S" хомайзыбыс"		parse-test -> TRUE }T
 T{ S" худай+бынаң"		S" худайбынаң"		parse-test -> TRUE }T
 T{ S" худай+ым+ай"		S" худайымай"		parse-test -> TRUE }T
@@ -407,6 +438,7 @@ T{ S" хусхаӌах+таңары"		S" хусхаӌахтаңары"	parse-tes
 T{ S" хуйу"			S" хую"		        parse-test -> TRUE }T
 T{ S" хыйа"			S" хыя"		        parse-test -> TRUE }T
 T{ S" хын+маан+ыс+хан+да"	S" хынмаанысханда"	parse-test -> TRUE }T
+T{ S" хылыс+плаң"		S" хылысплаң"		parse-test -> TRUE }T  \ #260
 T{ S" хыс+ы+ох"			S" хызох"		parse-test -> FALSE }T
 T{ S" хыс+ох"			S" хызох"		parse-test -> TRUE }T
 T{ S" хыс+тар+ы+н"		S" хыстарын"		parse-test -> TRUE }T
@@ -415,13 +447,18 @@ T{ S" хыс+ы+м"			S" хызым"		parse-test -> FALSE }T
 T{ S" хыс+ым"			S" хызым"		parse-test -> TRUE }T
 T{ S" цех+ке"			S" цехке"		parse-test -> FALSE }T  \ #236
 T{ S" цех+ха"			S" цехха"		parse-test -> TRUE }T  \ #236
+T{ S" чат+адыр"			S" чададыр"		parse-test -> TRUE }T  \ #165
 T{ S" чазы+ға"			S" чазаа"		parse-test -> TRUE }T
 T{ S" чайлағ+ы"			S" чайлаа"		parse-test -> TRUE }T
 T{ S" чарат+ыңар"		S" чарадыңар"		parse-test -> TRUE }T  \ #228
 T{ S" чар+ады+ңар"		S" чарадыңар"		parse-test -> FALSE }T  \ #228
 T{ S" чарын+ы"			S" чарны"		parse-test -> TRUE }T
 T{ S" часка+лығ+ға"		S" часкалыға"		parse-test -> TRUE }T
+T{ S" чі+ген+ох"		S" чеенох"		parse-test -> TRUE }T  \ #257
+T{ S" чі+ген+ді+ӧк"		S" чеендӧк"		parse-test -> TRUE }T  \ #257
 T{ S" чі+ген+ді+ох"		S" чеендох"		parse-test -> TRUE }T  \ #257
+T{ S" чі+ген+де+ӧк"		S" чеендӧк"		parse-test -> TRUE }T  \ #257
+T{ S" чі+ген+де+ох"		S" чеендох"		parse-test -> TRUE }T  \ #257
 T{ S" чі+еді+ңер"		S" чидер"		parse-test -> FALSE }T  \ #212
 T{ S" чі+еді+п"			S" чидіп"		parse-test -> FALSE }T  \ #209
 T{ S" чит+іп"			S" чидіп"		parse-test -> TRUE }T  \ #209
@@ -443,6 +480,8 @@ T{ S" чоохта+ӌых"		S" чоохтаӌых"		parse-test -> TRUE }T  \ #20
 T{ S" чоох+та+ӌых"		S" чоохтаӌых"		parse-test -> FALSE }T  \ #204
 T{ S" чоохта+ды+ңар"            S" чоохтадар"           parse-test -> TRUE }T
 T{ S" чоохта+ған+ох+пын"	S" чоохтаанохпын"       parse-test -> TRUE }T
+T{ S" чоохта+п+ох+ча"		S" чоохтабохча"		parse-test -> TRUE }T  \ #259
+T{ S" чоохта+п+тур"		S" чоохтаптур"		parse-test -> TRUE }T  \ #259
 T{ S" чох+ы+ла+ох"		S" чоғылох"		parse-test -> FALSE }T
 T{ S" чӧгіг+і"			S" чӧгии"		parse-test -> TRUE }T
 T{ S" чӧлег+і"			S" чӧлее"		parse-test -> TRUE }T
@@ -476,3 +515,35 @@ T{ S" ыырлас+ча+зар"		S" ыырласчазар"		parse-test-found ->
 T{ S" эг+гей"			S" эгей"		parse-test -> TRUE }T
 T{ S" эг+ер"			S" ээр"			parse-test -> TRUE }T
 T{ S" ээзі+м"			S" ээзім"		parse-test -> TRUE }T
+
+\ Dictionary variants and boundaries of the new rules.
+T{ S" пырғыӌах" headword? S" пырғыӌах" parse-test-found -> 1 }T
+T{ S" чир-суғ" headword? S" чирі-суу" parse-test -> TRUE }T
+T{ S" тӧзек-частых" headword? S" тӧзек-частығ" parse-test -> TRUE }T
+T{ S" сіт̲хатхан" S" сіт̲хатхан" parse-test -> TRUE }T
+T{ S" арах+пыс" S" арахпыс" parse-test -> TRUE }T  \ #170
+T{ S" арах+тар" S" арахтар" parse-test -> FALSE }T
+T{ S" мында+лар" S" мындалар" parse-test-found -> 1 }T
+T{ S" ізее+ң" S" ізеең" parse-test -> TRUE }T  \ #199
+T{ S" ізеңе" headword? S" ізее" parse-test -> FALSE }T
+T{ S" кӱрдей+іс+кле+п" S" кӱрдейісклеп" parse-test -> TRUE }T  \ #244
+T{ S" чиң+іс+іп" S" чиңізіп" parse-test -> TRUE }T  \ #245
+T{ S" тоң+ыс+а" S" тооза" parse-test -> FALSE }T
+T{ S" тең+ін+∅︀" S" теен" parse-test -> FALSE }T
+T{ S" эне+ох" S" енох" parse-test -> FALSE }T  \ #257
+T{ S" эне+ох" S" энох" parse-test -> TRUE }T
+T{ S" сых+алыс+тар" S" сығалыстар" parse-test -> TRUE }T  \ #258
+T{ S" чоохта+п+ох+тур" S" чоохтабохтур" parse-test -> TRUE }T  \ #259
+T{ S" ат+ы+блаң" S" адыблаң" parse-test -> TRUE }T  \ #260
+T{ S" абаа+зы+мынаң" S" абаазымынаң" parse-test -> TRUE }T  \ #261
+T{ S" тимнен+ӧк+ібіс+кен" S" тимненӧгібіскен" parse-test -> TRUE }T  \ #262
+T{ S" пар+ох+ыбыс+хан" S" пароғыбысхан" parse-test -> FALSE }T
+T{ S" алд+ы+нда" S" алдында" parse-test -> TRUE }T  \ #263
+T{ S" алын" headword? S" алд" parse-test -> FALSE }T
+T{ S" килін" headword? S" килд" parse-test -> FALSE }T
+T{ S" харын" headword? S" хард" parse-test -> FALSE }T
+T{ S" орын" headword? S" орд" parse-test -> FALSE }T
+T{ S" орын" headword? S" ордым" parse-test -> FALSE }T
+T{ S" пар+а+ӌых" S" параӌых" parse-test -> TRUE }T  \ #264
+T{ S" сал+ға+ба+ң" S" салғабаң" parse-test -> TRUE }T  \ #265
+T{ S" сал+ға+ба" S" салғаба" parse-test -> FALSE }T
